@@ -13,7 +13,7 @@ def _bool(name, default=False):
 class Config:
     ENV_NAME = (os.getenv('APP_ENV') or 'development').lower()
     SECRET_KEY = os.getenv('SECRET_KEY') or None
-    SQLALCHEMY_DATABASE_URI = (os.getenv('DATABASE_URL') or 'sqlite:///travelsetu.db')
+    SQLALCHEMY_DATABASE_URI = (os.getenv('DATABASE_URL') or 'sqlite:///safarnama.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = 12 * 1024 * 1024  # largest request body (document uploads)
 

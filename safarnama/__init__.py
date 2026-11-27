@@ -50,6 +50,16 @@ def destination_photo(destination, width=1200, height=900):
     return url, f'Representative photo: {alt.lower()}', 'representative'
 
 
+def _adopt_legacy_database(app):
+    """The default database used to be instance/travelsetu.db. If only that file exists, rename it once so its data is kept."""
+    if app.config['SQLALCHEMY_DATABASE_URI'] != 'sqlite:///safarnama.db':
+        return
+    old = Path(app.instance_path) / 'travelsetu.db'
+    new = Path(app.instance_path) / 'safarnama.db'
+    if old.exists() and not new.exists():
+        old.rename(new)
+
+
 def _secret_key_for_dev(app):
     path = Path(app.instance_path) / '.dev_secret_key'
     if path.exists():
@@ -65,6 +75,7 @@ def create_app(overrides=None):
     if overrides:
         app.config.update(overrides)
     os.makedirs(app.instance_path, exist_ok=True)
+    _adopt_legacy_database(app)
     if not app.config.get('SECRET_KEY') and app.config['ENV_NAME'] != 'production':
         app.config['SECRET_KEY'] = _secret_key_for_dev(app)
     finalise(app.config)

@@ -157,3 +157,20 @@ def test_blank_env_values_fall_back_to_defaults(monkeypatch):
     finally:
         monkeypatch.undo()
         importlib.reload(config)
+
+
+def test_old_database_file_is_adopted(tmp_path):
+    """An existing instance/travelsetu.db is renamed to safarnama.db rather than replaced by an empty database."""
+    from pathlib import Path
+    from safarnama import _adopt_legacy_database
+
+    class FakeApp:
+        instance_path = str(tmp_path)
+        config = {'SQLALCHEMY_DATABASE_URI': 'sqlite:///safarnama.db'}
+    Path(tmp_path, 'travelsetu.db').write_bytes(b'old data')
+    _adopt_legacy_database(FakeApp)
+    assert Path(tmp_path, 'safarnama.db').read_bytes() == b'old data' and not Path(tmp_path, 'travelsetu.db').exists()
+    # never overwrites an existing safarnama.db
+    Path(tmp_path, 'travelsetu.db').write_bytes(b'stale')
+    _adopt_legacy_database(FakeApp)
+    assert Path(tmp_path, 'safarnama.db').read_bytes() == b'old data'
