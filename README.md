@@ -2,7 +2,7 @@
 
 Discover places in India, plan a trip day by day with the people you travel with, and keep stays, bookings, expenses and documents together.
 
-Flask · SQLAlchemy (SQLite by default) · server-rendered Jinja templates · Razorpay · Anthropic (AI drafts) · Open-Meteo (weather) · Mapbox via Leaflet (maps).
+Flask · SQLAlchemy (SQLite by default) · server-rendered Jinja templates · Razorpay · Google Gemini (AI drafts) · Open-Meteo (weather) · Mapbox via Leaflet (maps).
 Design system: [`docs/design.md`](docs/design.md); its implementation is `static/css/app.css` (tokens at the top) and the macros in `templates/_ui.html`.
 
 ## Run it
@@ -38,7 +38,7 @@ python scripts/build_icons.py PATH    # rebuild static/icons.svg from lucide-sta
 | Place search + map | Search and filters work on the database. Map view needs `MAPBOX_TOKEN`; without it the page says so and the list still works. |
 | Stays and bookings | Filters (destination, type, guests, price, cancellation policy, facility), room quotes with tax, bookings linked to trips, status flow `Pending → Confirmed → Refund requested → Refund processing → Refunded` (or `Cancelled`). Inventory is development sample data until operators or a provider add real listings. |
 | Payments and refunds | Razorpay Checkout, server-side order creation, signature verification, verified and idempotent webhooks, refund policy calculation, admin-initiated refunds. **Needs `RAZORPAY_*` keys**; without them bookings stay pending and the page says payment is not set up. |
-| AI itinerary drafts | Free-text parsing, guided form, draft review where every item is editable, removable and movable, refine and redraft, accept into a normal trip. **Needs `ANTHROPIC_API_KEY`**; otherwise an unavailable state is shown. |
+| AI itinerary drafts | Free-text parsing, guided form, draft review where every item is editable, removable and movable, refine and redraft, accept into a normal trip. **Needs `GEMINI_API_KEY`** (Gemini has a free tier); otherwise an unavailable state is shown. |
 | Group trips | Invitations by e-mail or copyable link (pending/accepted/declined), owner/editor/viewer roles enforced on the server, proposals with votes, shared expenses split to the paisa, balances, settle-up plan, recorded repayments (a record only, no money moves). |
 | Weather | Open-Meteo forecast (no key). Rain-heavy trip days are flagged; the itinerary is never changed automatically. |
 | Packing and documents | Per-trip checklist with categories, progress and editable starter suggestions. Private document vault (PDF/JPG/PNG/WebP, 10 MB, type checked by file content) visible only to the uploader. |

@@ -7,5 +7,3 @@ python-dotenv>=1.0
 requests>=2.32
 razorpay>=1.4
 reportlab>=4.0
-# AI itinerary drafts (optional at runtime: without ANTHROPIC_API_KEY the AI planner shows as unavailable)
-anthropic>=2.14

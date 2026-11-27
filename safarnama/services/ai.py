@@ -1,12 +1,14 @@
-"""AI itinerary drafts through the Anthropic Messages API (official `anthropic` SDK).
+"""AI itinerary drafts through the Google Gemini API (generateContent, REST).
 
-The key stays on the server (ANTHROPIC_API_KEY). Output is constrained to a JSON schema, then validated again here,
-because whatever the model returns is a *draft*: costs and timings are estimates the traveller must review.
+The key stays on the server (GEMINI_API_KEY) and is sent in the x-goog-api-key header, never in a URL or to the
+browser. Output is constrained to a JSON schema, then validated again here, because whatever the model returns is a
+*draft*: costs and timings are estimates the traveller must review.
 """
 import json
 import logging
 from datetime import date, datetime, timedelta
 
+import requests
 from flask import current_app
 
 from ..extensions import db
@@ -22,41 +24,40 @@ class AIUnavailable(Exception):
     """The provider is not configured, or failed in a way the traveller should see."""
 
 
-DRAFT_SCHEMA = {
-    'type': 'object',
+GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+REQUEST_TIMEOUT = 120  # seconds; a long multi-day draft can take a while
+
+# Gemini's responseSchema is an OpenAPI subset (no additionalProperties); propertyOrdering keeps field order stable.
+_ITEM = {
+    'type': 'OBJECT',
     'properties': {
-        'title': {'type': 'string'},
-        'summary': {'type': 'string'},
-        'assumptions': {'type': 'array', 'items': {'type': 'string'}},
+        'title': {'type': 'STRING'},
+        'time': {'type': 'STRING', 'description': 'HH:MM 24-hour, or empty if flexible'},
+        'notes': {'type': 'STRING'},
+        'estimated_cost_inr': {'type': 'INTEGER', 'description': 'Estimated total for the whole group, in rupees. 0 if free or unknown.'},
+        'place_name': {'type': 'STRING', 'description': 'Exact name from the known-places list, or empty'},
+    },
+    'required': ['title', 'time', 'notes', 'estimated_cost_inr', 'place_name'],
+    'propertyOrdering': ['title', 'time', 'notes', 'estimated_cost_inr', 'place_name'],
+}
+DRAFT_SCHEMA = {
+    'type': 'OBJECT',
+    'properties': {
+        'title': {'type': 'STRING'},
+        'summary': {'type': 'STRING'},
+        'assumptions': {'type': 'ARRAY', 'items': {'type': 'STRING'}},
         'days': {
-            'type': 'array',
+            'type': 'ARRAY',
             'items': {
-                'type': 'object',
-                'properties': {
-                    'theme': {'type': 'string'},
-                    'items': {
-                        'type': 'array',
-                        'items': {
-                            'type': 'object',
-                            'properties': {
-                                'title': {'type': 'string'},
-                                'time': {'type': 'string', 'description': 'HH:MM 24-hour, or empty if flexible'},
-                                'notes': {'type': 'string'},
-                                'estimated_cost_inr': {'type': 'integer', 'description': 'Estimated total for the whole group, in rupees. 0 if free or unknown.'},
-                                'place_name': {'type': 'string', 'description': 'Exact name from the known-places list, or empty'},
-                            },
-                            'required': ['title', 'time', 'notes', 'estimated_cost_inr', 'place_name'],
-                            'additionalProperties': False,
-                        },
-                    },
-                },
+                'type': 'OBJECT',
+                'properties': {'theme': {'type': 'STRING'}, 'items': {'type': 'ARRAY', 'items': _ITEM}},
                 'required': ['theme', 'items'],
-                'additionalProperties': False,
+                'propertyOrdering': ['theme', 'items'],
             },
         },
     },
     'required': ['title', 'summary', 'assumptions', 'days'],
-    'additionalProperties': False,
+    'propertyOrdering': ['title', 'summary', 'assumptions', 'days'],
 }
 
 SYSTEM_PROMPT = """You plan realistic day-by-day travel itineraries in India for Safarnama, a trip-planning product.
@@ -71,13 +72,8 @@ Write a draft the traveller will edit, not a final plan:
 
 
 def ai_configured():
-    key = current_app.config.get('ANTHROPIC_API_KEY') or ''
+    key = current_app.config.get('GEMINI_API_KEY') or ''
     return bool(key.strip())
-
-
-def _client():
-    import anthropic  # imported lazily so the app runs without the package when AI is not configured
-    return anthropic.Anthropic(api_key=current_app.config['ANTHROPIC_API_KEY'], timeout=120.0, max_retries=2)
 
 
 def _user_prompt(req, places):
@@ -141,47 +137,73 @@ def daily_usage(user_id):
     return ItineraryDraft.query.filter(ItineraryDraft.user_id == user_id, ItineraryDraft.created_at >= since).count()
 
 
+def _call_gemini(model, body):
+    """POSTs to generateContent. Returns the parsed JSON body or raises AIUnavailable with a user-facing message."""
+    try:
+        resp = requests.post(GEMINI_URL.format(model=model), json=body, timeout=REQUEST_TIMEOUT,
+                             headers={'x-goog-api-key': current_app.config['GEMINI_API_KEY'],
+                                      'Content-Type': 'application/json'})
+    except requests.Timeout:
+        raise AIUnavailable('The AI planner took too long to answer. Try fewer days, or try again.')
+    except requests.RequestException:
+        raise AIUnavailable("Could not reach the AI planner. Check the server's connection and try again.")
+    if resp.status_code == 200:
+        try:
+            return resp.json()
+        except ValueError:
+            raise AIUnavailable('The AI planner sent back an unreadable answer. Try again.')
+    try:
+        error = resp.json().get('error') or {}
+    except ValueError:
+        error = {}
+    status = error.get('status', '')
+    reasons = json.dumps(error.get('details') or [])
+    log.error('Gemini returned HTTP %s (%s)', resp.status_code, status or 'no status')  # never log the key
+    if resp.status_code == 429 or status == 'RESOURCE_EXHAUSTED':
+        raise AIUnavailable('The AI planner has reached its usage limit for now (free tier). Wait a minute and try again.')
+    if resp.status_code in (401, 403) or status in ('PERMISSION_DENIED', 'UNAUTHENTICATED') or 'API_KEY_INVALID' in reasons:
+        raise AIUnavailable('The AI planner is not available (server configuration). Your request was not used.')
+    if resp.status_code == 404:
+        raise AIUnavailable('The configured AI model was not found (server configuration).')
+    if resp.status_code == 400:
+        raise AIUnavailable('The AI planner could not process this request. Try shortening it.')
+    raise AIUnavailable('The AI planner is temporarily unavailable. Try again shortly.')
+
+
 def generate_draft(req, places):
-    """Calls the model and returns a validated draft dict. Raises AIUnavailable with a user-facing message."""
+    """Calls the model and returns (validated draft, model name). Raises AIUnavailable with a user-facing message."""
     if not ai_configured():
         raise AIUnavailable('The AI planner is not set up on this server.')
-    import anthropic
-
     model = current_app.config['AI_MODEL']
-    try:
-        response = _client().beta.messages.create(
-            model=model,
-            max_tokens=16000,
-            betas=['server-side-fallback-2026-07-01'],
-            fallbacks='default',  # if the model declines, the API retries on a fallback model in the same call
-            output_config={'effort': 'medium', 'format': {'type': 'json_schema', 'schema': DRAFT_SCHEMA}},
-            system=SYSTEM_PROMPT,
-            messages=[{'role': 'user', 'content': _user_prompt(req, places)}],
-        )
-    except anthropic.RateLimitError:
-        raise AIUnavailable('The AI planner is busy right now. Wait a minute and try again.')
-    except anthropic.AuthenticationError:
-        log.error('Anthropic rejected the API key.')
-        raise AIUnavailable('The AI planner is not available (server configuration). Your request was not used.')
-    except anthropic.BadRequestError as error:
-        log.error('Anthropic bad request: %s', error.message)
-        raise AIUnavailable('The AI planner could not process this request. Try shortening it.')
-    except anthropic.APIStatusError as error:
-        log.error('Anthropic error %s', error.status_code)
-        raise AIUnavailable('The AI planner is temporarily unavailable. Try again shortly.')
-    except anthropic.APIConnectionError:
-        raise AIUnavailable('Could not reach the AI planner. Check the server\'s connection and try again.')
+    data = _call_gemini(model, {
+        'systemInstruction': {'parts': [{'text': SYSTEM_PROMPT}]},
+        'contents': [{'role': 'user', 'parts': [{'text': _user_prompt(req, places)}]}],
+        'generationConfig': {
+            'responseMimeType': 'application/json',
+            'responseSchema': DRAFT_SCHEMA,
+            'temperature': 0.7,
+            'maxOutputTokens': 16384,
+        },
+    })
 
-    if response.stop_reason == 'refusal':
+    if (data.get('promptFeedback') or {}).get('blockReason'):
         raise AIUnavailable('The AI planner could not help with this request. Try rephrasing it.')
-    if response.stop_reason == 'max_tokens':
+    candidates = data.get('candidates') or []
+    if not candidates:
+        raise AIUnavailable('The draft came back empty. Try again.')
+    candidate = candidates[0]
+    finish = candidate.get('finishReason', '')
+    if finish == 'MAX_TOKENS':
         raise AIUnavailable('The draft was too long to finish. Try fewer days or a shorter request.')
-    text = next((b.text for b in response.content if b.type == 'text'), '')
+    if finish in ('SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'):
+        raise AIUnavailable('The AI planner could not help with this request. Try rephrasing it.')
+    # Thinking models can return thought parts first; the answer is the text not marked as a thought.
+    text = ''.join(part.get('text', '') for part in (candidate.get('content') or {}).get('parts', []) if not part.get('thought'))
     try:
-        data = json.loads(text)
+        parsed = json.loads(text)
     except (TypeError, ValueError):
         raise AIUnavailable('The draft came back in an unexpected format. Try again.')
-    return validate_draft(data, req['days']), getattr(response, 'model', model)
+    return validate_draft(parsed, req['days']), data.get('modelVersion') or model
 
 
 def save_draft(user_id, req, result=None, error=None, model=None):

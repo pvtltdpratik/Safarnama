@@ -18,7 +18,7 @@ def app(tmp_path):
     app = create_app({
         'TESTING': True, 'WTF_CSRF_ENABLED': False, 'SECRET_KEY': 'test-secret-key-0123456789abcdef0123456789',
         'SQLALCHEMY_DATABASE_URI': f'sqlite:///{tmp_path / "test.db"}', 'WEATHER_ENABLED': False,
-        'MAIL_USERNAME': None, 'MAIL_PASSWORD': '', 'ANTHROPIC_API_KEY': None, 'MAPBOX_TOKEN': None,
+        'MAIL_USERNAME': None, 'MAIL_PASSWORD': '', 'GEMINI_API_KEY': None, 'MAPBOX_TOKEN': None,
         'RAZORPAY_KEY_ID': None, 'RAZORPAY_KEY_SECRET': None, 'RAZORPAY_WEBHOOK_SECRET': 'whsec_test_0123456789',
         'VAULT_DIR': str(tmp_path / 'vault'), 'UPLOAD_DIR': str(tmp_path / 'uploads'), 'SHOW_DEV_OTP': True,
     })

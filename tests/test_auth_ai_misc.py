@@ -80,14 +80,14 @@ def test_ai_unconfigured_shows_unavailable_state(client):
 
 
 def test_ai_draft_edit_and_accept(client, app, monkeypatch):
-    app.config['ANTHROPIC_API_KEY'] = 'test-key'
+    app.config['GEMINI_API_KEY'] = 'test-key'
     user = make_user('asha')
     login(client, user)
     result = {'title': 'Goa with family', 'summary': 's', 'assumptions': ['Rented scooter'], 'days': [
         {'theme': 'North', 'items': [{'title': 'Fort Aguada', 'time': '09:00', 'notes': 'Go early', 'estimated_cost_inr': 200, 'place_name': 'Fort Aguada'},
                                      {'title': 'Lunch', 'time': '', 'notes': '', 'estimated_cost_inr': 1600, 'place_name': ''}]},
         {'theme': 'South', 'items': [{'title': 'Palolem Beach', 'time': '', 'notes': '', 'estimated_cost_inr': 0, 'place_name': 'Palolem Beach'}]}]}
-    monkeypatch.setattr(ai_service, 'generate_draft', lambda req, places: (ai_service.validate_draft(result, req['days']), 'claude-opus-5-5'))
+    monkeypatch.setattr(ai_service, 'generate_draft', lambda req, places: (ai_service.validate_draft(result, req['days']), 'gemini-flash-latest'))
     resp = client.post('/plan-with-ai/', data={'step': 'generate', 'destination': 'Goa', 'days': 2, 'travellers': 4, 'budget': 25000})
     draft = ItineraryDraft.query.one()
     assert resp.status_code == 302 and draft.status == 'draft'

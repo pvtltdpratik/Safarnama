@@ -40,9 +40,9 @@ class Config:
     # Maps: Mapbox raster tiles through Leaflet. No token = list view only.
     MAPBOX_TOKEN = os.getenv('MAPBOX_TOKEN')
 
-    # AI itinerary drafts (Anthropic Messages API). No key = the AI planner shows as unavailable.
-    ANTHROPIC_API_KEY = os.getenv('ANTHROPIC_API_KEY')
-    AI_MODEL = (os.getenv('AI_MODEL') or 'claude-opus-5-5')
+    # AI itinerary drafts (Google Gemini API, free tier available). No key = the AI planner shows as unavailable.
+    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+    AI_MODEL = (os.getenv('AI_MODEL') or 'gemini-flash-latest')
     AI_DAILY_LIMIT = int(os.getenv('AI_DAILY_LIMIT', '20') or 20)
 
     # Weather (Open-Meteo, no key needed). Set WEATHER_ENABLED=false to switch it off.
