@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Operator dashboard{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><span class="eyebrow">{{ current_user.business_name or current_user.display_name }}</span>
+    <div class="row-between"><h1 class="display-lg">Your packages</h1><a class="btn btn-primary" href="{{ url_for('vendor.package_new') }}">{{ ui.icon('plus', 'icon-sm') }} New package</a></div></header>
+  <div class="grid-4" style="margin-bottom:32px">
+    <div class="panel stat"><span class="value">{{ by_status.get('published', 0) }}</span><span class="label">Published</span></div>
+    <div class="panel stat"><span class="value">{{ by_status.get('submitted', 0) }}</span><span class="label">Waiting for review</span></div>
+    <div class="panel stat"><span class="value">{{ confirmed_count }}</span><span class="label">Paid, confirmed bookings</span></div>
+    <div class="panel stat"><span class="value num">{{ confirmed_total|inr }}</span><span class="label">Value of confirmed bookings (incl. tax)</span></div>
+  </div>
+  {% if pending %}<div class="alert alert-info" style="margin-bottom:16px">{{ ui.icon('clock') }}<span>{{ pending }} booking{{ 's are' if pending != 1 else ' is' }} awaiting the traveller's payment. <a href="{{ url_for('vendor.bookings') }}">See bookings</a></span></div>{% endif %}
+  {% if packages %}
+  <div class="table-wrap" style="margin-bottom:64px"><table class="table table-stack">
+    <thead><tr><th>Package</th><th>Status</th><th class="num">Price / person</th><th>Updated</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>{% for p in packages %}
+      <tr><td data-label="Package"><span class="strong">{{ p.title }}</span><div class="body-sm muted">{{ p.duration_days }} days{% if p.destination %} · {{ p.destination.name }}{% endif %}</div>
+          {% if p.review_note and p.status == 'rejected' %}<div class="body-sm" style="color:var(--color-danger)">Reviewer: {{ p.review_note }}</div>{% endif %}</td>
+        <td data-label="Status">{{ ui.badge(p.status|title, status_tone(p.status)) }}</td>
+        <td class="num" data-label="Price">{{ p.price_paise|inr }}</td><td data-label="Updated">{{ p.updated_at|nicedate }}</td>
+        <td><div class="row" style="justify-content:flex-end;gap:4px">
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('main.package_detail', id=p.id) }}">Preview</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('vendor.package_edit', package_id=p.id) }}">Edit</a>
+          {% for a in actions.get(p.status, []) %}
+          <form method="post" action="{{ url_for('vendor.package_status', package_id=p.id) }}">{{ ui.csrf() }}<input type="hidden" name="action" value="{{ a }}">
+            <button class="btn btn-secondary btn-sm" type="submit">{{ {'submit': 'Submit for review', 'withdraw': 'Withdraw', 'pause': 'Pause', 'resume': 'Resume'}[a] }}</button></form>
+          {% endfor %}</div></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}
+  <div class="panel" style="margin-bottom:64px">{{ ui.empty('package', 'No packages yet', 'Create your first package. It stays a private draft until you submit it for review.', url_for('vendor.package_new'), 'Create a package') }}</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{# Reviews block. Needs: reviews, review_count, review_avg, target ('destination'|'stay'|'package'), target_id, can_review_note #}
+{% import "_ui.html" as ui with context %}
+<section class="stack" id="reviews" aria-labelledby="reviews-title">
+  <div class="row-between">
+    <h2 class="heading-lg" id="reviews-title">Reviews</h2>
+    {% if review_count %}<div class="row"><span class="stat"><span class="value">{{ review_avg }}</span></span>{{ ui.stars(review_avg|round|int) }}<span class="muted body-sm">{{ review_count }} review{{ 's' if review_count != 1 }}</span></div>{% endif %}
+  </div>
+  {% if reviews %}
+  <div class="list-rows">
+    {% for r in reviews %}
+    <article class="stack-sm" style="padding:20px 0">
+      <div class="row-between">
+        <div class="row"><span class="avatar">{{ r.author.initials }}</span>
+          <div><div class="strong">{{ r.author.display_name }}</div><div class="body-sm muted">{{ r.created_at|nicedate }}</div></div>
+        </div>
+        <div class="row">{% if r.booking_id %}<span class="badge badge-success">Verified booking</span>{% endif %}{{ ui.stars(r.rating) }}</div>
+      </div>
+      <p style="white-space:pre-line">{{ r.comment }}</p>
+      {% if r.photos %}
+      <div class="row">{% for p in r.photos %}
+        <a href="{{ url_for('reviews.photo', photo_id=p.id) }}" target="_blank" rel="noopener" aria-label="Open photo {{ loop.index }} from {{ r.author.display_name }}'s review">
+          <img src="{{ url_for('reviews.photo', photo_id=p.id) }}" alt="Photo {{ loop.index }} from {{ r.author.display_name }}'s review" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:6px"></a>
+      {% endfor %}</div>
+      {% endif %}
+      {% if current_user.is_authenticated %}
+      <div class="row">
+        {% if r.user_id == current_user.id %}
+          {{ ui.confirm_form(url_for('reviews.delete', review_id=r.id), 'Delete', 'Delete your review?', 'Your review and its photos will be removed permanently.', 'link-action body-sm', None, 'Delete review', '<input type="hidden" name="next" value="' ~ request.path ~ '#reviews">') }}
+        {% else %}
+          <form method="post" action="{{ url_for('reviews.report', review_id=r.id) }}">{{ ui.csrf() }}<input type="hidden" name="next" value="{{ request.path }}#reviews"><button class="link-action body-sm muted" type="submit">Report</button></form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No reviews yet.</p>
+  {% endif %}
+
+  {% if current_user.is_authenticated %}
+  <details class="panel">
+    <summary class="panel-title" style="cursor:pointer">Write a review</summary>
+    <form method="post" action="{{ url_for('reviews.create') }}" enctype="multipart/form-data" class="stack" style="margin-top:16px">
+      {{ ui.csrf() }}
+      <input type="hidden" name="target" value="{{ target }}"><input type="hidden" name="target_id" value="{{ target_id }}">
+      <input type="hidden" name="next" value="{{ request.path }}#reviews">
+      {% if target != 'destination' %}<p class="body-sm muted">Reviews for {{ target }}s are open to travellers with a paid booking whose date has passed. They are marked “Verified booking”.</p>{% endif %}
+      <fieldset class="field"><legend class="label">Rating</legend>
+        <div class="chips">{% for n in range(5, 0, -1) %}<label class="chip"><input type="radio" name="rating" value="{{ n }}" required>{{ n }} / 5</label>{% endfor %}</div>
+      </fieldset>
+      <div class="field"><label for="rv-comment">Your review</label><textarea class="textarea" id="rv-comment" name="comment" minlength="10" maxlength="3000" required></textarea></div>
+      <div class="field"><label for="rv-photos">Photos <span class="muted">(optional, up to 4 · JPG, PNG or WebP · 5 MB each)</span></label>
+        <input class="input" id="rv-photos" type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple data-max-bytes="5242880"></div>
+      <div><button class="btn btn-dark" type="submit">Publish review</button></div>
+    </form>
+  </details>
+  {% else %}
+  <p class="body-sm"><a href="{{ url_for('auth.login', next=request.path) }}">Sign in</a> to write a review.</p>
+  {% endif %}
+</section>

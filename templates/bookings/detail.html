@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Booking #{{ booking.id }}{% endblock %}
+{% block content %}
+{% set steps = ['Pending', 'Confirmed'] + (['Refund requested', 'Refund processing', 'Refunded'] if booking.status.startswith('Refund') else (['Cancelled'] if booking.status == 'Cancelled' else [])) %}
+<div class="container" style="max-width:1040px">
+  <header class="page-head">
+    <nav class="body-sm muted"><a href="{{ url_for('bookings.index') }}">Bookings</a> / #{{ booking.id }}</nav>
+    <div class="row-between"><h1 class="heading-xl">{{ booking.service_name }}</h1>{{ ui.badge(booking.status) }}</div>
+    {% if booking.is_sample %}<div class="alert alert-info">{{ ui.icon('info') }}<div><strong>Sample booking</strong>Made against development sample data. It is not a real reservation.</div></div>{% endif %}
+  </header>
+  <ol class="stepper" aria-label="Booking status">
+    {% for s in steps %}{% set idx = steps.index(booking.status) if booking.status in steps else 0 %}
+    <li class="{{ 'done' if loop.index0 < idx }}" {% if loop.index0 == idx %}aria-current="step"{% endif %}><span class="n">{% if loop.index0 < idx %}{{ ui.icon('check', 'icon-sm') }}{% else %}{{ loop.index }}{% endif %}</span>{{ s }}</li>
+    {% endfor %}
+  </ol>
+  <div class="layout-aside" style="padding-bottom:64px">
+    <div class="stack-lg">
+      <section class="panel stack-sm"><h2 class="panel-title">Details</h2>
+        <div class="grid-2 body-sm">
+          <div><span class="muted">Type</span><br>{{ booking.service_type|title }}</div>
+          <div><span class="muted">{{ 'Check-in' if booking.kind_is_stay else 'Date' }}</span><br>{{ booking.travel_date|nicedate }}</div>
+          {% if booking.check_out %}<div><span class="muted">Check-out</span><br>{{ booking.check_out|nicedate }} ({{ booking.units }} night{{ 's' if booking.units != 1 }})</div>{% endif %}
+          <div><span class="muted">{{ 'Guests' if booking.kind_is_stay else 'People' }}</span><br>{{ booking.guests }}</div>
+          {% if booking.stay %}<div><span class="muted">Property</span><br><a href="{{ url_for('stays.detail', stay_id=booking.stay_id) }}">{{ booking.stay.name }}</a>, {{ booking.stay.area }}</div>{% endif %}
+          {% if booking.package %}<div><span class="muted">Operator</span><br>{{ booking.package.vendor.business_name or booking.package.vendor.display_name }}</div>{% endif %}
+          {% if booking.trip_id %}<div><span class="muted">Trip</span><br><a href="{{ url_for('trips.detail', trip_id=booking.trip_id) }}">Open the trip</a></div>{% endif %}
+          <div><span class="muted">Booked on</span><br>{{ booking.created_at|nicedate }}</div>
+        </div></section>
+      <section class="panel stack-sm"><h2 class="panel-title">{{ ui.icon('shield-check', 'icon-sm') }} Cancellation policy</h2>
+        <p class="body-sm">{{ policy_text.get(booking.cancellation_policy, 'No policy was recorded for this booking.') }}</p>
+        {% if booking.status == 'Confirmed' %}<p class="body-sm strong">If you cancel now: {{ refundable|inr if refundable else 'no refund is due' }}{{ ' would be refunded' if refundable }}.</p>{% endif %}
+        {% if booking.refund_paise and booking.status.startswith('Refund') %}<p class="body-sm strong">Refund amount: {{ booking.refund_paise|inr }}</p>{% endif %}
+        {% if booking.status == 'Refund requested' %}<p class="body-sm muted">Our team will send the refund to the payment provider. You will be notified when it is processing.</p>
+        {% elif booking.status == 'Refund processing' %}<p class="body-sm muted">The payment provider has accepted the refund. It shows as “Refunded” once they confirm it is complete.</p>{% endif %}
+      </section>
+    </div>
+    <aside class="panel panel-lg stack sticky">
+      <h2 class="panel-title">Price</h2>
+      <div class="row-between body-sm"><span>Subtotal</span><span class="num">{{ booking.base_paise|inr }}</span></div>
+      <div class="row-between body-sm"><span>Taxes and fees</span><span class="num">{{ booking.tax_paise|inr }}</span></div>
+      {% if booking.discount_paise %}<div class="row-between body-sm"><span>Discount</span><span class="num">−{{ booking.discount_paise|inr }}</span></div>{% endif %}
+      <hr class="divider" style="margin:4px 0">
+      <div class="row-between"><span class="strong">Total</span><span class="strong num">{{ booking.total_paise|inr }}</span></div>
+      <p class="body-sm muted">Payment: {{ {'unpaid': 'not paid', 'order_created': 'started, not completed', 'paid': 'paid', 'failed': 'last attempt failed'}.get(booking.payment_state, booking.payment_state) }}{% if booking.payment_id %} · ref {{ booking.payment_id }}{% endif %}</p>
+      {% if booking.is_payable %}
+        {% if gateway %}
+        <form method="post" action="{{ url_for('bookings.start_payment', booking_id=booking.id) }}">{{ ui.csrf() }}<button class="btn btn-primary btn-block" type="submit">{{ ui.icon('credit-card', 'icon-sm') }} Pay {{ booking.total_paise|inr }}</button></form>
+        {% if gateway == 'test' %}<p class="body-sm muted">Test mode: no real money is taken.</p>{% endif %}
+        {% else %}<div class="alert alert-warning">{{ ui.icon('triangle-alert') }}<div><strong>Online payment is not set up</strong>This server has no payment keys configured, so the booking stays pending.</div></div>{% endif %}
+      {% endif %}
+      {% if booking.payment_state == 'paid' %}<a class="btn btn-secondary btn-block" href="{{ url_for('bookings.invoice', booking_id=booking.id) }}">{{ ui.icon('download', 'icon-sm') }} Download invoice</a>{% endif %}
+      {% if booking.status in ('Pending', 'Confirmed') %}
+        {{ ui.confirm_form(url_for('bookings.cancel', booking_id=booking.id), 'Cancel booking', 'Cancel this booking?',
+            ('No payment has been taken, so nothing is charged.' if booking.status == 'Pending' else (('A refund of ' ~ (refundable|inr) ~ ' will be requested under the cancellation policy.') if refundable else 'Under the cancellation policy no refund is due.')),
+            'btn btn-ghost btn-block', None, 'Yes, cancel') }}
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Invitation for another account{% endblock %}
+{% block content %}
+<div class="container container-narrow section" style="max-width:560px">
+  <div class="panel panel-lg stack">
+    {{ ui.empty('lock', 'This invitation is for a different account', 'It was sent to ' ~ invite_email ~ '. Sign out and sign in (or create an account) with that address to accept it.') }}
+    <form method="post" action="{{ url_for('auth.logout') }}" style="text-align:center">{{ ui.csrf() }}<button class="btn btn-secondary" type="submit">Sign out</button></form>
+  </div>
+</div>
+{% endblock %}

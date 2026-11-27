@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ trip.title }}{% endblock %}
+{% block content %}
+{% include "trips/_header.html" %}
+<div class="container">
+  <div class="planner">
+    <div data-planner data-reorder-url="{{ url_for('trips.reorder_item', trip_id=trip.id, item_id=0) }}">
+      {% if can_edit %}<p class="body-sm muted" style="margin-bottom:16px">{{ ui.icon('grip-vertical', 'icon-sm') }} Drag items to reorder them or move them to another day, or use the arrow buttons. Changes save automatically.</p>{% endif %}
+      {% if weather.wet_trip_days %}
+      <div class="alert alert-info" style="margin-bottom:16px">{{ ui.icon('cloud-rain') }}<div><strong>Rain is likely on {{ weather.wet_trip_days|length }} day{{ 's' if weather.wet_trip_days|length != 1 }} of this trip</strong>
+        {% for d in weather.wet_trip_days %}{{ d.date.strftime('%a %d %b') }} ({{ d.rain_chance }}%){{ ', ' if not loop.last }}{% endfor %}. Consider putting indoor places such as museums on those days. Your plan has not been changed.</div></div>
+      {% endif %}
+      {% for day in days %}
+      <section class="day" id="day-{{ day.index }}" aria-labelledby="day-{{ day.index }}-title">
+        <header class="day-head">
+          <div><span class="eyebrow">Day {{ '%02d'|format(day.index + 1) }}</span>
+            <h2 id="day-{{ day.index }}-title">{{ day.date.strftime('%A %d %B') }}</h2></div>
+          {% set day_cost = day.entries|sum(attribute='est_cost_paise') %}
+          {% if day_cost %}<span class="body-sm muted num">{{ day_cost|inr }} planned</span>{% endif %}
+        </header>
+        <ol class="day-items" data-day="{{ day.index }}" aria-label="Day {{ day.index + 1 }} items">
+          {% for it in day.entries %}
+          <li class="item" id="item-{{ it.id }}" data-item-id="{{ it.id }}" data-day="{{ day.index }}" {% if can_edit %}draggable="true"{% endif %}>
+            {% if can_edit %}<span class="drag-handle" aria-hidden="true" title="Drag to move">{{ ui.icon('grip-vertical') }}</span>{% else %}<span></span>{% endif %}
+            <span class="time">{{ it.start_time or 'Any time' }}</span>
+            <div class="content stack-sm" style="gap:4px">
+              <div class="row" style="gap:8px"><span class="title">{{ it.title }}</span>
+                {% if it.is_ai_suggestion %}<span class="badge badge-info plain" title="Suggested by the AI planner. Check details.">AI suggestion</span>{% endif %}</div>
+              {% if it.place %}<span class="body-sm muted row" style="gap:6px">{{ ui.place_icon(it.place.category) }} {{ it.place.area }}</span>{% endif %}
+              {% if it.notes %}<p class="notes">{{ it.notes }}</p>{% endif %}
+              {% if it.est_cost_paise %}<span class="body-sm num">{{ it.est_cost_paise|inr }} <span class="muted">· {{ 'confirmed price' if it.cost_status == 'confirmed' else 'estimate' }}</span></span>{% endif %}
+            </div>
+            {% if can_edit %}
+            <div class="item-actions">
+              <form method="post" action="{{ url_for('trips.move', trip_id=trip.id, item_id=it.id) }}" data-move="up">{{ ui.csrf() }}<input type="hidden" name="direction" value="up">
+                <button class="btn btn-ghost btn-icon" type="submit" aria-label="Move {{ it.title }} up" data-allow-repeat>{{ ui.icon('arrow-up', 'icon-sm') }}</button></form>
+              <form method="post" action="{{ url_for('trips.move', trip_id=trip.id, item_id=it.id) }}" data-move="down">{{ ui.csrf() }}<input type="hidden" name="direction" value="down">
+                <button class="btn btn-ghost btn-icon" type="submit" aria-label="Move {{ it.title }} down" data-allow-repeat>{{ ui.icon('arrow-down', 'icon-sm') }}</button></form>
+              <details class="account-menu"><summary class="btn btn-ghost btn-icon" aria-label="More actions for {{ it.title }}" style="border:0;padding:0;width:32px;min-height:32px;display:grid;place-items:center">{{ ui.icon('chevron-down', 'icon-sm') }}</summary>
+                <div class="menu">
+                  <a href="{{ url_for('trips.edit_item', trip_id=trip.id, item_id=it.id) }}">{{ ui.icon('pencil', 'icon-sm') }} Edit</a>
+                  {% if day.index > 0 %}<form method="post" action="{{ url_for('trips.move', trip_id=trip.id, item_id=it.id) }}" data-move="prev-day">{{ ui.csrf() }}<input type="hidden" name="direction" value="prev-day"><button type="submit" data-allow-repeat>{{ ui.icon('chevron-left', 'icon-sm') }} Move to Day {{ day.index }}</button></form>{% endif %}
+                  {% if day.index < trip.day_count - 1 %}<form method="post" action="{{ url_for('trips.move', trip_id=trip.id, item_id=it.id) }}" data-move="next-day">{{ ui.csrf() }}<input type="hidden" name="direction" value="next-day"><button type="submit" data-allow-repeat>{{ ui.icon('chevron-right', 'icon-sm') }} Move to Day {{ day.index + 2 }}</button></form>{% endif %}
+                  <hr>
+                  {{ ui.confirm_form(url_for('trips.delete_item', trip_id=trip.id, item_id=it.id), 'Remove', 'Remove “' ~ it.title ~ '”?', 'It will be taken off Day ' ~ (day.index + 1) ~ '.', '', 'trash-2', 'Remove') }}
+                </div></details>
+            </div>
+            {% endif %}
+          </li>
+          {% endfor %}
+          <li class="day-empty" {% if day.entries %}hidden{% endif %}>Nothing planned yet{% if can_edit %}. Add a place below or drag one here.{% else %}.{% endif %}</li>
+        </ol>
+        {% if can_edit %}
+        <details class="add-item" {% if loop.first and not day.entries and days|map(attribute='entries')|map('length')|sum == 0 %}open{% endif %}>
+          <summary>{{ ui.icon('plus', 'icon-sm') }} Add to Day {{ day.index + 1 }}</summary>
+          <form method="post" action="{{ url_for('trips.add_item', trip_id=trip.id) }}" class="stack">
+            {{ ui.csrf() }}<input type="hidden" name="day_index" value="{{ day.index }}">
+            {% if places %}
+            <div class="field"><label for="pl-{{ day.index }}">Place <span class="muted">(optional)</span></label>
+              <select class="select" id="pl-{{ day.index }}" name="place_id"><option value="">Not a listed place</option>
+                {% for p in places %}<option value="{{ p.id }}">{{ p.name }} · {{ p.category }}</option>{% endfor %}</select></div>
+            {% endif %}
+            <div class="form-grid">
+              <div class="field span-2"><label for="t-{{ day.index }}">What{% if places %} <span class="muted">(leave empty to use the place name)</span>{% endif %}</label>
+                <input class="input" id="t-{{ day.index }}" name="title" maxlength="150" placeholder="e.g. Sunset at the fort"></div>
+              <div class="field"><label for="tm-{{ day.index }}">Time <span class="muted">(optional)</span></label><input class="input" id="tm-{{ day.index }}" type="time" name="start_time"></div>
+              <div class="field"><label for="c-{{ day.index }}">Estimated cost, ₹ <span class="muted">(optional)</span></label><input class="input" id="c-{{ day.index }}" name="est_cost" inputmode="decimal" placeholder="0"></div>
+              <div class="field span-2"><label for="n-{{ day.index }}">Notes <span class="muted">(optional)</span></label><textarea class="textarea" id="n-{{ day.index }}" name="notes" rows="2" style="min-height:64px"></textarea></div>
+            </div>
+            <label class="check"><input type="checkbox" name="cost_status" value="confirmed"> The cost is a confirmed price (already booked or paid)</label>
+            <div><button class="btn btn-dark btn-sm" type="submit">Add to Day {{ day.index + 1 }}</button></div>
+          </form>
+        </details>
+        {% endif %}
+      </section>
+      {% endfor %}
+    </div>
+
+    <aside class="stack sticky">
+      <section class="panel stack-sm" aria-labelledby="budget-title">
+        <h2 class="panel-title" id="budget-title">{{ ui.icon('wallet', 'icon-sm') }} Budget</h2>
+        {% if budget.budget %}
+          <div class="row-between"><span class="body-sm muted">Planned</span><span class="strong num">{{ budget.planned|inr }} of {{ budget.budget|inr }}</span></div>
+          <div class="budget-bar {{ 'over' if budget.over }}" role="img" aria-label="{{ budget.pct }}% of the budget planned"><span style="width:{{ budget.pct }}%"></span></div>
+          {% if budget.over %}<p class="body-sm" style="color:var(--color-danger)">{{ (budget.planned - budget.budget)|inr }} over budget.</p>{% endif %}
+        {% else %}
+          <div class="row-between"><span class="body-sm muted">Planned</span><span class="strong num">{{ budget.planned|inr }}</span></div>
+          <p class="body-sm muted">No budget set. {% if can_edit %}<a href="{{ url_for('trips.edit', trip_id=trip.id) }}">Add one</a>.{% endif %}</p>
+        {% endif %}
+        <div class="row-between body-sm"><span class="muted">Estimates</span><span class="num">{{ budget.estimate|inr }}</span></div>
+        <div class="row-between body-sm"><span class="muted">Confirmed prices</span><span class="num">{{ budget.confirmed|inr }}</span></div>
+        <p class="body-sm muted">Estimates are rough guides, not quotes.</p>
+      </section>
+
+      <section class="panel stack-sm" aria-labelledby="wx-title">
+        <h2 class="panel-title" id="wx-title">{{ ui.icon('cloud-sun', 'icon-sm') }} Weather</h2>
+        {% if weather.error %}
+          <p class="body-sm muted">{{ weather.error }}</p>
+        {% elif not weather.covers_trip %}
+          <p class="body-sm muted">Forecasts reach 16 days ahead, so this trip's forecast will appear in about {{ weather.available_from or 'a few' }} days.</p>
+          {% if trip.destination and trip.destination.best_season %}<p class="body-sm"><span class="strong">Usually best:</span> {{ trip.destination.best_season }}</p>{% endif %}
+        {% else %}
+          <div class="forecast">
+          {% for d in weather.days if d.in_trip %}
+            <div class="day-w in-trip"><span class="body-sm strong">{{ d.date.strftime('%a %d') }}</span>{{ ui.icon(d.icon) }}<span class="temps">{{ d.max|round|int }}° / {{ d.min|round|int }}°</span><span class="body-sm muted">{{ d.label }}</span>{% if d.rain_chance is not none %}<span class="body-sm muted">{{ d.rain_chance }}% rain</span>{% endif %}</div>
+          {% endfor %}
+          </div>
+          <p class="body-sm muted">{{ weather.source }} forecast{% if weather.stale %}; could not refresh, showing the last copy{% endif %}.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel stack-sm">
+        <h2 class="panel-title">{{ ui.icon('bed-double', 'icon-sm') }} Where to stay</h2>
+        <p class="body-sm muted">Bookings you make from here are linked to this trip.</p>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('stays.index', destination=trip.destination_id or '') }}">Find a stay</a>
+      </section>
+      {% if trip.notes %}<section class="panel stack-sm"><h2 class="panel-title">Notes</h2><p class="body-sm" style="white-space:pre-line">{{ trip.notes }}</p></section>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

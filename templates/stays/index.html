@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Stays{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><span class="eyebrow">Stays</span><h1 class="display-lg">Places to stay</h1>
+    {% if is_sample_env %}<div class="alert alert-info">{{ ui.icon('info') }}<div><strong>No live hotel inventory is connected</strong>Listings marked “Sample data” are development samples, not real availability. Operator listings appear here once added.</div></div>{% endif %}
+  </header>
+  <div class="layout-filters" style="padding-bottom:64px">
+    <form method="get" class="panel stack" aria-label="Filter stays" style="align-self:start">
+      <h2 class="panel-title">{{ ui.icon('sliders-horizontal', 'icon-sm') }} Filters</h2>
+      <div class="field"><label for="sf-d">Destination</label><select class="select" id="sf-d" name="destination"><option value="">Anywhere</option>{% for d in destinations %}<option value="{{ d.id }}" {% if d.id == f.destination %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="sf-t">Property type</label><select class="select" id="sf-t" name="type"><option value="">Any</option>{% for k, v in types.items() %}<option value="{{ k }}" {% if k == f.type %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+      {{ ui.field('guests', 'Guests per room', f.guests, 'number', False, attrs='min="1" max="12"') }}
+      {{ ui.field('max_price', 'Max price per night, ₹', f.max_price, 'text', False, attrs='inputmode="decimal"') }}
+      <div class="field"><label for="sf-p">Cancellation</label><select class="select" id="sf-p" name="policy"><option value="">Any</option>{% for k, v in policy_short.items() %}<option value="{{ k }}" {% if k == f.policy %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+      {% if facilities %}<div class="field"><label for="sf-f">Facility</label><select class="select" id="sf-f" name="facility"><option value="">Any</option>{% for x in facilities %}<option value="{{ x }}" {% if x == f.facility %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>{% endif %}
+      <button class="btn btn-dark" type="submit">Apply filters</button>
+      <a class="link-action body-sm" href="{{ url_for('stays.index') }}">Clear all</a>
+    </form>
+    <section class="stack" aria-live="polite">
+      <p class="muted body-sm">{{ stays|length }} stay{{ 's' if stays|length != 1 }}</p>
+      {% for s, room, rv in stays %}{% set ph = (s.image_url, s.name, 'own') if s.image_url else destination_photo(s.destination, 900, 675) %}
+      <article class="card is-linked" style="flex-direction:row;flex-wrap:wrap">
+        <div class="media" style="flex:1 1 260px;max-width:340px;aspect-ratio:4/3"><img src="{{ ph[0] }}" alt="{{ ph[1] }}" loading="lazy">{% if ph[2] == 'representative' %}<span class="photo-note">Representative photo</span>{% endif %}</div>
+        <div class="body" style="flex:2 1 300px">
+          <div class="row-between"><span class="eyebrow">{{ types.get(s.property_type, s.property_type) }} · {{ s.area }}{% if s.destination %}, {{ s.destination.name }}{% endif %}</span>{{ ui.sample_badge(s.is_sample) }}</div>
+          <h2 class="heading-md"><a class="stretched" href="{{ url_for('stays.detail', stay_id=s.id, guests=f.guests) }}">{{ s.name }}</a></h2>
+          <div class="chips">{% for x in s.facility_list[:4] %}<span class="badge plain badge-neutral">{{ x }}</span>{% endfor %}</div>
+          <div class="row-between" style="margin-top:auto;padding-top:12px">
+            <span class="body-sm muted">{{ policy_short[s.cancellation_policy] }}{% if rv[0] %} · {{ rv[1] }}/5 from {{ rv[0] }} review{{ 's' if rv[0] != 1 }}{% endif %}</span>
+            <span><span class="body-sm muted">from</span> <span class="strong price">{{ room.price_paise|inr }}</span> <span class="body-sm muted">/ night + tax</span></span>
+          </div>
+        </div>
+      </article>
+      {% else %}
+      <div class="panel">{{ ui.empty('bed-double', 'No stays match', 'Try removing a filter or choosing another destination.', url_for('stays.index'), 'Clear filters') }}</div>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

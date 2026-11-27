@@ -1,0 +1,35 @@
+{# Trip fields shared by the create (multi-step) and edit forms. Needs: form, errors, destinations, steps (bool) #}
+{% import "_ui.html" as ui with context %}
+<fieldset class="stack" {% if steps %}data-step{% endif %}>
+  <legend class="heading-md" style="margin-bottom:16px">Where are you going?</legend>
+  <div class="field">
+    <label for="f-destination_id">Destination</label>
+    <select class="select" id="f-destination_id" name="destination_id">
+      <option value="">Somewhere else (type it below)</option>
+      {% for d in destinations %}<option value="{{ d.id }}" {% if form.get('destination_id')|string == d.id|string %}selected{% endif %}>{{ d.name }}{% if d.location and d.location != d.name %}, {{ d.location }}{% endif %}</option>{% endfor %}
+    </select>
+  </div>
+  {{ ui.field('destination_name', 'Or type a destination', form.get('destination_name', ''), 'text', False, 'Use this when the place is not in the list.', errors.get('destination_name')) }}
+  {{ ui.field('title', 'Trip name', form.get('title', ''), 'text', False, 'For example “Goa with the family”. We will suggest one if you leave it empty.', errors.get('title'), 'maxlength="150"') }}
+  {% if steps %}<div class="row"><button class="btn btn-dark" type="button" data-next>Next: dates {{ ui.icon('arrow-right', 'icon-sm') }}</button></div>{% endif %}
+</fieldset>
+
+<fieldset class="stack" {% if steps %}data-step hidden{% endif %}>
+  <legend class="heading-md" style="margin-bottom:16px">When, and who is going?</legend>
+  <div class="form-grid">
+    {{ ui.field('start_date', 'Start date', form.get('start_date', ''), 'date', True, None, errors.get('start_date'), 'data-date-start="f-end_date"') }}
+    {{ ui.field('end_date', 'End date', form.get('end_date', ''), 'date', True, 'Up to 30 days.', errors.get('end_date')) }}
+    {{ ui.field('travellers', 'Travellers', form.get('travellers', '2'), 'number', True, None, errors.get('travellers'), 'min="1" max="50"') }}
+    <div class="field"><label for="f-traveller_type">Travelling as <span class="muted">(optional)</span></label>
+      <select class="select" id="f-traveller_type" name="traveller_type"><option value="">Not specified</option>
+        {% for v in ['solo', 'couple', 'family', 'friends'] %}<option value="{{ v }}" {% if form.get('traveller_type') == v %}selected{% endif %}>{{ v|title }}</option>{% endfor %}</select></div>
+  </div>
+  {% if steps %}<div class="row"><button class="btn btn-secondary" type="button" data-prev>{{ ui.icon('arrow-left', 'icon-sm') }} Back</button><button class="btn btn-dark" type="button" data-next>Next: budget {{ ui.icon('arrow-right', 'icon-sm') }}</button></div>{% endif %}
+</fieldset>
+
+<fieldset class="stack" {% if steps %}data-step hidden{% endif %}>
+  <legend class="heading-md" style="margin-bottom:16px">Budget and notes</legend>
+  {{ ui.field('budget', 'Total budget in rupees', form.get('budget', ''), 'text', False, 'For the whole group. Used to compare against the estimated cost of your itinerary.', errors.get('budget'), 'inputmode="decimal" placeholder="25000"') }}
+  <div class="field"><label for="f-notes">Notes <span class="muted">(optional)</span></label><textarea class="textarea" id="f-notes" name="notes" maxlength="2000">{{ form.get('notes', '') }}</textarea></div>
+  {% if steps %}<div class="row"><button class="btn btn-secondary" type="button" data-prev>{{ ui.icon('arrow-left', 'icon-sm') }} Back</button><button class="btn btn-primary" type="submit">Create trip</button></div>{% endif %}
+</fieldset>

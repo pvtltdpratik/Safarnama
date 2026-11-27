@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head">
+    <div class="row-between"><h1 class="display-lg">Analytics</h1>
+      <form method="get" class="row" aria-label="Date range" style="align-items:flex-end">
+        <div class="chips">{% for v, l in [('7', '7 days'), ('30', '30 days'), ('90', '90 days'), ('365', '12 months')] %}<a class="chip {{ 'is-active' if preset == v }}" href="{{ url_for('admin.dashboard', range=v) }}">{{ l }}</a>{% endfor %}</div>
+        <div class="field"><label for="af">From</label><input class="input" type="date" id="af" name="from" value="{{ start.isoformat() }}"></div>
+        <div class="field"><label for="at">To</label><input class="input" type="date" id="at" name="to" value="{{ end.isoformat() }}"></div>
+        <button class="btn btn-secondary" type="submit">Apply</button>
+      </form></div>
+    <p class="muted body-sm">{{ start|nicedate }} to {{ end|nicedate }}. All figures come from the database; nothing is estimated.</p>
+  </header>
+  <div class="grid-4" style="margin-bottom:24px">
+    <div class="panel stat"><span class="value num">{{ m.revenue|inr }}</span><span class="label">Payments received</span><span class="body-sm muted">Total of bookings paid in this period, including tax{% if m.sample_paid %}; {{ m.sample_paid }} are sample bookings{% endif %}.</span></div>
+    <div class="panel stat"><span class="value num">{{ m.paid_bookings }}</span><span class="label">Paid bookings</span><span class="body-sm muted">Bookings whose payment was confirmed in this period.</span></div>
+    <div class="panel stat"><span class="value num">{{ m.bookings_created }}</span><span class="label">Bookings created</span><span class="body-sm muted">Including those not yet paid.</span></div>
+    <div class="panel stat"><span class="value num">{{ m.trips_created }}</span><span class="label">Trips created</span></div>
+    <div class="panel stat"><span class="value num">{{ m.new_users }}</span><span class="label">New accounts</span><span class="body-sm muted">{{ m.total_users }} in total.</span></div>
+    <div class="panel stat"><span class="value num">{{ m.cancelled }}</span><span class="label">Cancellations</span><span class="body-sm muted">{{ m.refunded_value|inr }} refunded.</span></div>
+    <a class="panel stat" href="{{ url_for('admin.bookings', status='Refund requested') }}" style="text-decoration:none"><span class="value num">{{ m.refund_queue }}</span><span class="label">Refunds to process</span><span class="body-sm muted">All time, open now.</span></a>
+    <a class="panel stat" href="{{ url_for('admin.packages') }}" style="text-decoration:none"><span class="value num">{{ m.awaiting_review }}</span><span class="label">Packages to review</span><span class="body-sm muted">{{ m.published_packages }} published.</span></a>
+  </div>
+  <div class="layout-aside" style="padding-bottom:64px">
+    <section class="panel stack-sm" aria-labelledby="chart-title">
+      <h2 class="panel-title" id="chart-title">Bookings created per {{ 'week' if bucket == 7 else 'day' }}</h2>
+      {% if peak %}
+      <div class="bars" role="img" aria-label="Bar chart of bookings created per {{ 'week' if bucket == 7 else 'day' }}, peak {{ peak }}">
+        {% for s in series %}<div class="bar" style="height:{{ (s.value * 100 / peak)|round(1) }}%" title="{{ s.label }}: {{ s.value }}"></div>{% endfor %}</div>
+      <div class="bars-axis" aria-hidden="true">{% for s in series %}<span>{{ s.label if loop.first or loop.last or (series|length <= 14) else '' }}</span>{% endfor %}</div>
+      <details><summary class="body-sm link-action">Show as a table</summary>
+        <table class="table" style="margin-top:8px"><thead><tr><th>{{ 'Week from' if bucket == 7 else 'Day' }}</th><th class="num">Bookings</th></tr></thead><tbody>{% for s in series %}<tr><td>{{ s.label }}</td><td class="num">{{ s.value }}</td></tr>{% endfor %}</tbody></table></details>
+      {% else %}<p class="muted body-sm">No bookings were created in this period.</p>{% endif %}
+    </section>
+    <section class="panel stack-sm"><h2 class="panel-title">Most planned destinations</h2>
+      {% if top_dest %}{% for name, n in top_dest %}<div class="row-between body-sm"><span>{{ name }}</span><span class="num strong">{{ n }} trip{{ 's' if n != 1 }}</span></div>{% endfor %}
+      {% else %}<p class="muted body-sm">No trips were created in this period.</p>{% endif %}</section>
+  </div>
+</div>
+{% endblock %}

@@ -1,109 +1,100 @@
 {% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ destination.name }}{% endblock %}
 {% block content %}
-
-<div class="dest-detail-header" style="background-image: url('{{ get_destination_image(destination, 1200, 400) }}')">
-    <div class="dest-detail-overlay">
-        <div class="container">
-            <span class="category-badge">{{ destination.category }}</span>
-            <h1>{{ destination.name }}</h1>
-            <p><i class="fas fa-map-marker-alt"></i> {{ destination.location }}</p>
-            <div class="dest-detail-stats">
-                <span>⭐ {{ avg_rating|round(1) }} Rating</span>
-                <span>👁️ {{ destination.total_visits }} Visits</span>
-                <span>🗓️ {{ destination.best_season }}</span>
-            </div>
-        </div>
+{% set photo = destination_photo(destination, 2000, 1000) %}
+<div class="container" style="padding-top:24px">
+  <nav class="body-sm muted" aria-label="Breadcrumb"><a href="{{ url_for('main.destinations') }}">Destinations</a> / {{ destination.name }}</nav>
+  <section class="dest-hero" style="margin-top:12px">
+    <img src="{{ photo[0] }}" alt="{{ photo[1] }}" width="2000" height="1000">
+    {% if photo[2] == 'representative' %}<span class="photo-note">Representative photo, not of {{ destination.name }}</span>{% elif destination.image_credit %}<span class="photo-note">Photo: {{ destination.image_credit }}</span>{% endif %}
+    <div class="inner on-dark">
+      <span class="eyebrow">{{ destination.location }}{% if destination.category %} · {{ destination.category|title }}{% endif %}</span>
+      <h1 class="display-lg">{{ destination.name }}</h1>
+      <div class="row">
+        <a class="btn btn-primary" href="{{ url_for('trips.new', destination_id=destination.id) }}">{{ ui.icon('plus', 'icon-sm') }} Plan a trip here</a>
+        {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('main.toggle_favorite', id=destination.id) }}">{{ ui.csrf() }}
+          <button class="btn btn-secondary" type="submit" aria-pressed="{{ 'true' if is_saved else 'false' }}">{{ ui.icon('bookmark', 'icon-sm') }} {{ 'Saved' if is_saved else 'Save' }}</button></form>
+        {% else %}
+        <a class="btn btn-secondary" href="{{ url_for('auth.login', next=request.path) }}">{{ ui.icon('bookmark', 'icon-sm') }} Save</a>
+        {% endif %}
+      </div>
     </div>
-</div>
+  </section>
+  {% if destination.is_sample %}<p class="body-sm muted" style="margin-top:8px">{{ ui.sample_badge() }} This destination guide was added as development sample content.</p>{% endif %}
 
-<div class="container">
-    <div class="dest-detail-grid">
-        <!-- Main Content -->
-        <div class="dest-main">
-            <div class="card">
-                <h2 class="card-title">About this Destination</h2>
-                <p>{{ destination.description }}</p>
-            </div>
-            
-            <!-- Reviews -->
-            <div class="card mt-30">
-                <h2 class="card-title">Reviews ({{ reviews|length }})</h2>
-                
-                {% if current_user.is_authenticated %}
-                <form method="POST" action="{{ url_for('add_review', dest_id=destination.id) }}" class="review-form">
-                    <div class="form-group">
-                        <label>Your Rating</label>
-                        <select name="rating" class="form-control">
-                            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
-                            <option value="4">⭐⭐⭐⭐ Good</option>
-                            <option value="3">⭐⭐⭐ Average</option>
-                            <option value="2">⭐⭐ Poor</option>
-                            <option value="1">⭐ Terrible</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Your Review</label>
-                        <textarea name="comment" class="form-control" rows="3" placeholder="Share your experience..."></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Submit Review</button>
-                </form>
-                {% endif %}
-                
-                <div class="reviews-list mt-20">
-                    {% for r in reviews %}
-                    <div class="review-item">
-                        <div class="review-header">
-                            <strong>User #{{ r.user_id }}</strong>
-                            <span class="review-rating">{% for i in range(r.rating) %}⭐{% endfor %}</span>
-                            <span class="review-date">{{ r.created_at.strftime('%d %b %Y') }}</span>
-                        </div>
-                        <p>{{ r.comment }}</p>
-                        {% if r.sentiment == 'positive' %}
-                        <span class="sentiment-badge positive">😊 Positive</span>
-                        {% elif r.sentiment == 'negative' %}
-                        <span class="sentiment-badge negative">😞 Negative</span>
-                        {% endif %}
-                    </div>
-                    {% else %}
-                    <p class="text-muted">No reviews yet. Be the first to review!</p>
-                    {% endfor %}
-                </div>
-            </div>
+  <div class="layout-aside section-tight">
+    <div class="stack-lg">
+      {% if destination.description %}<p class="body-lg" style="max-width:62ch">{{ destination.description }}</p>{% endif %}
+
+      <section aria-labelledby="places-title" class="stack">
+        <div class="row-between"><h2 class="heading-lg" id="places-title">Places to see</h2>
+          <a class="link-action" href="{{ url_for('places.search', destination=destination.id) }}">{{ ui.icon('map', 'icon-sm') }} View on a map</a></div>
+        {% if places %}
+        <div class="grid-2">
+          {% for p in places %}
+          <div class="panel stack-sm">
+            <div class="row" style="gap:8px">{{ ui.place_icon(p.category) }}<span class="eyebrow">{{ p.category }}</span></div>
+            <h3 class="heading-md">{{ p.name }}</h3>
+            <p class="body-sm muted">{{ p.description }}</p>
+            <span class="meta"><span>{{ ui.icon('map-pin', 'icon-sm') }} {{ p.area }}</span></span>
+          </div>
+          {% endfor %}
         </div>
-        
-        <!-- Sidebar -->
-        <div class="dest-sidebar">
-            <div class="card booking-card">
-                <h3>Book This Destination</h3>
-                <div class="price-display">
-                    <span class="price-big">₹{{ destination.price_per_day }}</span>
-                    <span>/day</span>
-                </div>
-                <a href="{{ url_for('book_destination', dest_id=destination.id) }}" class="btn btn-gold btn-block btn-lg">
-                    Book Now
-                </a>
-                <a href="{{ url_for('itinerary', destination_id=destination.id) }}" class="btn btn-outline btn-block mt-10">
-                    Generate Itinerary
-                </a>
-            </div>
-            
-            <!-- Similar Destinations -->
-            {% if similar %}
-            <div class="card mt-20">
-                <h3>Similar Places</h3>
-                {% for s in similar %}
-                <a href="{{ url_for('destination_detail', id=s.id) }}" class="similar-item">
-                    <img src="{{ get_destination_image(s, 100, 70) }}" alt="{{ s.name }}">
-                    <div>
-                        <strong>{{ s.name }}</strong>
-                        <small>₹{{ s.price_per_day }}/day</small>
-                    </div>
-                </a>
-                {% endfor %}
-            </div>
-            {% endif %}
+        {% else %}<p class="muted">No places have been added for {{ destination.name }} yet.</p>{% endif %}
+      </section>
+
+      {% if stays %}
+      <section class="stack" aria-labelledby="stays-title">
+        <div class="row-between"><h2 class="heading-lg" id="stays-title">Stays</h2><a class="link-action" href="{{ url_for('stays.index', destination=destination.id) }}">All stays</a></div>
+        <div class="list-rows panel">
+          {% for s in stays %}
+          <div class="list-row"><div><div class="strong">{{ s.name }}</div><div class="meta"><span>{{ s.property_type|title }} · {{ s.area }}</span>{% if s.is_sample %}{{ ui.sample_badge() }}{% endif %}</div></div>
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('stays.detail', stay_id=s.id) }}">View rooms</a></div>
+          {% endfor %}
         </div>
+      </section>
+      {% endif %}
+
+      {% if packages %}
+      <section class="stack"><h2 class="heading-lg">Packages</h2><div class="grid-2">{% for p in packages %}{% include "_package_card.html" %}{% endfor %}</div></section>
+      {% endif %}
+
+      {% set reviews = reviews %}{% set target = 'destination' %}{% set target_id = destination.id %}
+      {% include "_reviews.html" %}
     </div>
-</div>
 
+    <aside class="stack sticky">
+      <section class="panel stack-sm" aria-labelledby="season-title">
+        <h2 class="panel-title" id="season-title">{{ ui.icon('calendar-days', 'icon-sm') }} Best time to visit</h2>
+        {% if destination.best_season %}<p class="strong">{{ destination.best_season }}</p>{% endif %}
+        <p class="body-sm muted">{{ destination.best_time_note or 'No seasonal guidance has been added yet.' }}</p>
+        <p class="body-sm muted">Seasonal guidance, not a guarantee. Conditions vary year to year.</p>
+      </section>
+      <section class="panel stack-sm" aria-labelledby="wx-title">
+        <h2 class="panel-title" id="wx-title">{{ ui.icon('cloud-sun', 'icon-sm') }} Next 7 days</h2>
+        {% if forecast %}
+          <ul class="list-rows" style="list-style:none;margin:0;padding:0">
+          {% for d in forecast.days[:7] %}
+            <li class="row-between" style="padding:6px 0"><span class="row" style="gap:8px">{{ ui.icon(d.icon, 'icon-sm') }}<span class="body-sm">{{ d.date.strftime('%a %d') }}</span></span>
+              <span class="body-sm muted">{{ d.label }}</span><span class="body-sm strong num">{{ d.max|round|int }}° / {{ d.min|round|int }}°</span></li>
+          {% endfor %}</ul>
+          <p class="body-sm muted">Forecast from {{ forecast.source }}{% if forecast.stale %} · could not refresh, showing the last copy{% endif %}.</p>
+        {% else %}
+          <p class="body-sm muted">{{ forecast_error }}</p>
+        {% endif %}
+      </section>
+      {% if destination.airport_iata %}
+      <a class="panel row-between" href="{{ url_for('transport.flights', destination=destination.airport_iata) }}" style="text-decoration:none">
+        <span class="row">{{ ui.icon('plane') }}<span><span class="strong">Flights</span><br><span class="body-sm muted">Nearest airport: {{ destination.airport_iata }}</span></span></span>{{ ui.icon('chevron-right') }}</a>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% if similar %}
+  <section class="section-tight"><h2 class="heading-lg" style="margin-bottom:24px">Similar destinations</h2>
+    <div class="grid-3">{% for d in similar %}{{ ui.dest_tile(d) }}{% endfor %}</div></section>
+  {% endif %}
+</div>
 {% endblock %}

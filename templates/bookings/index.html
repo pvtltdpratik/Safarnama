@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><span class="eyebrow">Your account</span><h1 class="display-lg">Bookings</h1></header>
+  {% if bookings %}
+  <div class="table-wrap" style="margin-bottom:64px"><table class="table table-stack">
+    <thead><tr><th>Booking</th><th>Dates</th><th>Status</th><th class="num">Total</th><th><span class="sr-only">Open</span></th></tr></thead>
+    <tbody>{% for b in bookings %}
+      <tr><td data-label="Booking"><div class="strong">{{ b.service_name }}</div><div class="body-sm muted">#{{ b.id }} · {{ b.service_type|title }}{% if b.is_sample %} · {{ ui.sample_badge() }}{% endif %}</div></td>
+        <td data-label="Dates">{{ b.travel_date|nicedate }}{% if b.check_out %} – {{ b.check_out|shortdate }}{% endif %}</td>
+        <td data-label="Status">{{ ui.badge(b.status) }}{% if b.payment_state == 'failed' %} {{ ui.badge('Payment failed', 'danger') }}{% endif %}</td>
+        <td class="num" data-label="Total">{{ b.total_paise|inr if b.total_paise else '—' }}</td>
+        <td><a class="btn btn-secondary btn-sm" href="{{ url_for('bookings.detail', booking_id=b.id) }}">View booking</a></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}
+  <div class="panel" style="margin-bottom:64px">{{ ui.empty('receipt', 'No bookings yet', 'Stays, packages and flights you book will appear here with their status.', url_for('stays.index'), 'Find a stay') }}</div>
+  {% endif %}
+</div>
+{% endblock %}

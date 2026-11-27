@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="container" style="max-width:960px">
+  <header class="page-head">
+    <div class="row"><span class="avatar avatar-lg">{{ current_user.initials }}</span>
+      <div><h1 class="heading-xl">{{ current_user.display_name }}</h1>
+        <p class="muted body-sm">{{ current_user.email }} · Member since {{ current_user.created_at|nicedate }} · {{ trip_count }} trip{{ 's' if trip_count != 1 }}</p></div></div>
+  </header>
+  <div class="layout-aside" style="padding-bottom:64px">
+    <form method="post" class="panel panel-lg stack-lg" novalidate>
+      {{ ui.csrf() }}
+      <section class="stack"><h2 class="heading-md">Details</h2>
+        <div class="form-grid">
+          {{ ui.field('full_name', 'Name', request.form.get('full_name', current_user.full_name), 'text', True, None, errors.get('full_name'), 'autocomplete="name"') }}
+          {{ ui.field('phone', 'Phone', request.form.get('phone', current_user.phone), 'tel', False, 'For operators to reach you about a booking.', errors.get('phone'), 'autocomplete="tel"') }}
+          {{ ui.field('home_city', 'Home city', request.form.get('home_city', current_user.home_city), 'text', False, 'Used as a starting point when you draft itineraries.') }}
+        </div></section>
+      <section class="stack"><h2 class="heading-md">Travel preferences</h2>
+        <fieldset class="field"><legend class="label">Pace</legend>
+          <div class="chips">{% for v, l in [('relaxed', 'Relaxed'), ('balanced', 'Balanced'), ('packed', 'Packed')] %}
+            <label class="chip"><input type="radio" name="travel_style" value="{{ v }}" {% if current_user.travel_style == v %}checked{% endif %}>{{ l }}</label>{% endfor %}</div></fieldset>
+        <fieldset class="field"><legend class="label">Interests</legend>
+          <div class="chips">{% for i in interests %}<label class="chip"><input type="checkbox" name="interests" value="{{ i }}" {% if i in chosen %}checked{% endif %}>{{ i }}</label>{% endfor %}</div></fieldset>
+      </section>
+      <div><button class="btn btn-primary" type="submit">Save changes</button></div>
+    </form>
+    <aside class="stack">
+      <div class="panel stack-sm"><h2 class="panel-title">Account</h2>
+        <p class="body-sm muted">Username: {{ current_user.username }}</p>
+        <p class="body-sm muted">Role: {{ {'traveller': 'Traveller', 'vendor': 'Tour operator', 'admin': 'Administrator'}[current_user.role] }}</p>
+        {% if current_user.vendor_status == 'pending' %}{{ ui.badge('Operator application pending', 'warning') }}{% endif %}
+        {% if not current_user.is_vendor and not current_user.vendor_status %}<a class="link-action body-sm" href="{{ url_for('vendor.apply') }}">List packages as a tour operator</a>{% endif %}
+      </div>
+      <a class="panel row-between" style="text-decoration:none" href="{{ url_for('account.saved') }}"><span class="row">{{ ui.icon('bookmark') }} Saved destinations and places</span>{{ ui.icon('chevron-right') }}</a>
+      <a class="panel row-between" style="text-decoration:none" href="{{ url_for('bookings.index') }}"><span class="row">{{ ui.icon('receipt') }} Bookings</span>{{ ui.icon('chevron-right') }}</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

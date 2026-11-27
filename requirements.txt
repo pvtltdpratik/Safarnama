@@ -1,8 +1,11 @@
-Flask
-Flask-Login
-Flask-Mail
-Flask-SQLAlchemy
-python-dotenv
-requests
-razorpay
-reportlab
+Flask>=3.1,<4
+Flask-Login>=0.6.3,<0.7
+Flask-Mail>=0.10,<0.11
+Flask-SQLAlchemy>=3.1,<4
+SQLAlchemy>=2.0,<3
+python-dotenv>=1.0
+requests>=2.32
+razorpay>=1.4
+reportlab>=4.0
+# AI itinerary drafts (optional at runtime: without ANTHROPIC_API_KEY the AI planner shows as unavailable)
+anthropic>=2.14

@@ -1,0 +1,14 @@
+{% import "_ui.html" as ui with context %}
+{% set ph = (p.image_url, p.title, 'own') if p.image_url else destination_photo(p.destination, 900, 675) %}
+<article class="card is-linked">
+  <div class="media"><img src="{{ ph[0] }}" alt="{{ ph[1] }}" loading="lazy" width="900" height="675">{% if ph[2] == 'representative' %}<span class="photo-note">Representative photo</span>{% endif %}</div>
+  <div class="body">
+    <span class="eyebrow">{{ p.duration_days }} day{{ 's' if p.duration_days != 1 }}{% if p.destination %} · {{ p.destination.name }}{% endif %}</span>
+    <h3><a class="stretched" href="{{ url_for('main.package_detail', id=p.id) }}">{{ p.title }}</a></h3>
+    <p class="muted">{{ p.summary }}</p>
+  </div>
+  <div class="foot">
+    <span><span class="strong price">{{ p.price_paise|inr }}</span> <span class="body-sm muted">per person + taxes</span></span>
+    <span class="body-sm muted">{{ policy_short[p.cancellation_policy] }}</span>
+  </div>
+</article>

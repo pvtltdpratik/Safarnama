@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Cancellation and refunds{% endblock %}
+{% block content %}
+<div class="container container-narrow section-tight stack-lg">
+  <header class="stack"><span class="eyebrow">Policies</span><h1 class="display-lg">Cancellation and refunds</h1>
+    <p class="body-lg muted">Each stay and package shows its policy before you pay, and again on your booking.</p></header>
+  {% for key, text in policy_text.items() %}
+  <section class="panel stack-sm"><h2 class="heading-md">{{ policy_short[key] }}</h2><p>{{ text }}</p></section>
+  {% endfor %}
+  <section class="stack-sm"><h2 class="heading-lg">How a refund moves</h2>
+    <ol class="stack-sm" style="padding-left:20px">
+      <li><strong>Refund requested</strong>: you cancelled, and a refund is due under the policy.</li>
+      <li><strong>Refund processing</strong>: our team sent the refund and the payment provider accepted it.</li>
+      <li><strong>Refunded</strong>: the payment provider reported the refund complete. Banks can take 5–7 working days to show it.</li>
+    </ol>
+    <p class="muted">We only show a status once the payment provider has confirmed it.</p></section>
+</div>
+{% endblock %}

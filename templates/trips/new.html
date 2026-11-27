@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Create a trip{% endblock %}
+{% block content %}
+<div class="container container-narrow section-tight">
+  <header class="stack" style="margin-bottom:24px"><span class="eyebrow">New trip</span><h1 class="display-lg">Plan a trip</h1>
+    <p class="muted">Three short steps. You can change everything later.</p></header>
+  <ol class="stepper" aria-label="Progress">
+    <li data-step-marker aria-current="step"><span class="n">1</span>Destination</li>
+    <li data-step-marker><span class="n">2</span>Dates and travellers</li>
+    <li data-step-marker><span class="n">3</span>Budget</li>
+  </ol>
+  {% if errors %}<div class="alert alert-danger" role="alert" style="margin-bottom:16px">{{ ui.icon('triangle-alert') }}<span>Please fix the highlighted fields.</span></div>{% endif %}
+  <form method="post" class="panel panel-lg" data-steps novalidate>
+    {{ ui.csrf() }}
+    {% set steps = True %}{% include "trips/_form_fields.html" %}
+  </form>
+  <p class="body-sm muted" style="margin-top:16px">Prefer to start from a description? <a href="{{ url_for('ai.new') }}">Draft an itinerary with AI</a>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Edit {{ trip.title }}{% endblock %}
+{% block content %}
+<div class="container container-narrow section-tight">
+  <nav class="body-sm muted"><a href="{{ url_for('trips.detail', trip_id=trip.id) }}">{{ ui.icon('arrow-left', 'icon-sm') }} Back to the trip</a></nav>
+  <h1 class="display-lg" style="margin:12px 0 24px">Trip details</h1>
+  <form method="post" class="panel panel-lg stack-lg" novalidate>
+    {{ ui.csrf() }}
+    {% set steps = False %}{% include "trips/_form_fields.html" %}
+    <div class="alert alert-info">{{ ui.icon('info') }}<span>If you shorten the trip, anything planned on the removed days moves to the new last day so nothing is lost.</span></div>
+    <div class="row"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn btn-ghost" href="{{ url_for('trips.detail', trip_id=trip.id) }}">Cancel</a></div>
+  </form>
+  {% if member.role == 'owner' %}
+  <section class="panel stack-sm" style="margin-top:32px;border-color:#EBCBC7">
+    <h2 class="panel-title">Delete this trip</h2>
+    <p class="body-sm muted">Removes the itinerary, members, expenses, packing list and everyone's documents for this trip. Bookings are kept.</p>
+    <div>{{ ui.confirm_form(url_for('trips.delete', trip_id=trip.id), 'Delete trip', 'Delete “' ~ trip.title ~ '”?', 'This cannot be undone. Everyone on the trip loses access, and uploaded documents are deleted.', 'btn btn-danger', 'trash-2') }}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

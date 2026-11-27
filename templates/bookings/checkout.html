@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Pay for booking #{{ booking.id }}{% endblock %}
+{% block content %}
+<div class="container container-narrow section" style="max-width:560px">
+  <div class="panel panel-lg stack">
+    <h1 class="heading-xl">Complete payment</h1>
+    <p class="muted">{{ booking.service_name }} · <span class="strong num">{{ booking.total_paise|inr }}</span></p>
+    {% if mode == 'test' %}<div class="alert alert-info">{{ ui.icon('info') }}<span>Razorpay test mode. Use Razorpay's published test card or UPI details; no real money moves.</span></div>{% endif %}
+    <p class="body-sm muted">Payment is handled in Razorpay's secure window. Travel Setu never sees or stores your card details. Your booking is confirmed only after Razorpay confirms the payment.</p>
+    <div id="pay-status" role="status" class="body-sm"></div>
+    <div class="row"><button class="btn btn-primary" id="pay-btn" type="button">{{ ui.icon('credit-card', 'icon-sm') }} Open payment window</button>
+      <a class="btn btn-ghost" href="{{ url_for('bookings.detail', booking_id=booking.id) }}">Back to booking</a></div>
+  </div>
+</div>
+<script type="application/json" id="rzp-config">{{ {'key': key_id, 'amount': order.amount, 'currency': 'INR', 'order_id': order.id, 'name': 'Travel Setu',
+  'description': 'Booking #' ~ booking.id, 'prefill': {'name': current_user.display_name, 'email': current_user.email},
+  'callback': url_for('bookings.payment_callback', booking_id=booking.id), 'back': url_for('bookings.detail', booking_id=booking.id)}|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+  const cfg = JSON.parse(document.getElementById('rzp-config').textContent);
+  const status = document.getElementById('pay-status');
+  const btn = document.getElementById('pay-btn');
+  if (!window.Razorpay) { status.textContent = 'The payment window could not load. Check your connection and reload the page.'; btn.disabled = true; return; }
+  const rzp = new Razorpay({
+    key: cfg.key, amount: cfg.amount, currency: cfg.currency, order_id: cfg.order_id, name: cfg.name, description: cfg.description,
+    prefill: cfg.prefill, theme: { color: '#204654' },
+    handler: async (resp) => {
+      status.textContent = 'Confirming your payment with the server…';
+      try { const r = await window.tsPost(cfg.callback, resp); window.location = r.redirect; }
+      catch (e) { status.textContent = e.message; }
+    },
+    modal: { ondismiss: () => { status.textContent = 'Payment window closed. Your booking is still pending; nothing was charged unless you completed payment.'; } },
+  });
+  rzp.on('payment.failed', (e) => { status.textContent = 'Payment failed: ' + (e.error && e.error.description || 'please try again.'); });
+  btn.addEventListener('click', () => rzp.open());
+})();
+</script>
+{% endblock %}

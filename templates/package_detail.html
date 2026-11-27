@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ package.title }}{% endblock %}
+{% block content %}
+{% set ph = (package.image_url, package.title, 'own') if package.image_url else destination_photo(package.destination, 1600, 900) %}
+<div class="container" style="padding-top:24px">
+  {% if preview %}<div class="alert alert-info" style="margin-bottom:16px">{{ ui.icon('eye') }}<div><strong>Preview</strong>This package is “{{ package.status }}” and is not visible to travellers.</div></div>{% endif %}
+  <nav class="body-sm muted" aria-label="Breadcrumb"><a href="{{ url_for('main.packages') }}">Packages</a> / {{ package.title }}</nav>
+  <section class="dest-hero" style="margin-top:12px;min-height:360px">
+    <img src="{{ ph[0] }}" alt="{{ ph[1] }}">{% if ph[2] == 'representative' %}<span class="photo-note">Representative photo</span>{% endif %}
+    <div class="inner on-dark"><span class="eyebrow">{{ package.duration_days }} days{% if package.destination %} · {{ package.destination.name }}{% endif %} · by {{ package.vendor.business_name or package.vendor.display_name }}</span>
+      <h1 class="display-lg">{{ package.title }}</h1></div>
+  </section>
+  <div class="layout-aside section-tight">
+    <div class="stack-lg">
+      <p class="body-lg">{{ package.summary }}</p>
+      {% if package.description %}<p style="white-space:pre-line">{{ package.description }}</p>{% endif %}
+      {% if package.itinerary_text %}<section class="stack"><h2 class="heading-lg">Itinerary</h2><div class="panel" style="white-space:pre-line">{{ package.itinerary_text }}</div></section>{% endif %}
+      <div class="grid-2">
+        <section class="panel stack-sm"><h2 class="panel-title">{{ ui.icon('check', 'icon-sm') }} Included</h2><p class="body-sm" style="white-space:pre-line">{{ package.inclusions or 'Not specified by the operator.' }}</p></section>
+        <section class="panel stack-sm"><h2 class="panel-title">{{ ui.icon('x', 'icon-sm') }} Not included</h2><p class="body-sm" style="white-space:pre-line">{{ package.exclusions or 'Not specified by the operator.' }}</p></section>
+      </div>
+      {% set target = 'package' %}{% set target_id = package.id %}
+      {% include "_reviews.html" %}
+    </div>
+    <aside class="panel panel-lg stack sticky" aria-labelledby="book-title">
+      <h2 class="heading-md" id="book-title">Book this package</h2>
+      <p><span class="price strong" style="font-size:26px">{{ package.price_paise|inr }}</span> <span class="muted body-sm">per person, plus {{ package.tax_rate_bp / 100 }}% tax</span></p>
+      {% if package.status == 'published' %}
+        {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('bookings.book_package', package_id=package.id) }}" class="stack">
+          {{ ui.csrf() }}
+          {{ ui.field('start_date', 'Start date', '', 'date', True, attrs='min="' ~ today.isoformat() ~ '"') }}
+          {{ ui.field('people', 'People', '2', 'number', True, attrs='min="1" max="' ~ (package.capacity or 20) ~ '"') }}
+          <button class="btn btn-primary btn-block" type="submit">Continue to payment</button>
+        </form>
+        {% else %}<a class="btn btn-primary btn-block" href="{{ url_for('auth.login', next=request.path) }}">Sign in to book</a>{% endif %}
+      {% endif %}
+      <hr class="divider" style="margin:4px 0">
+      <div class="stack-sm"><span class="label">Cancellation policy</span><p class="body-sm muted">{{ policy_text[package.cancellation_policy] }}</p></div>
+      {% if package.capacity %}<p class="body-sm muted">Up to {{ package.capacity }} people per booking.</p>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

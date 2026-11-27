@@ -1,6 +1,8 @@
 from sqlalchemy import inspect, text
 
-from app import Destination, app, db
+from app import app
+from travelsetu.extensions import db
+from travelsetu.models import Destination
 
 AIRPORT_CODES = {
     'Leh Ladakh': 'IXL',

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="container container-narrow section" style="max-width:560px">
+  <div class="panel panel-lg stack-lg">
+    <header class="stack-sm"><h1 class="heading-xl">Create your account</h1><p class="muted">Plan trips, invite the people you travel with, and keep bookings in one place.</p></header>
+    <form method="post" class="stack" novalidate>
+      {{ ui.csrf() }}
+      {{ ui.field('full_name', 'Your name', form.get('full_name', ''), 'text', False, attrs='autocomplete="name"') }}
+      {{ ui.field('username', 'Username', form.get('username', ''), 'text', True, '3–40 letters, numbers, dots, dashes or underscores.', errors.get('username'), 'autocomplete="username" minlength="3" maxlength="40"') }}
+      {{ ui.field('email', 'E-mail', form.get('email', ''), 'email', True, 'We send a code here to confirm it is yours.', errors.get('email'), 'autocomplete="email"') }}
+      {{ ui.field('password', 'Password', '', 'password', True, 'At least 8 characters.', errors.get('password'), 'autocomplete="new-password" minlength="8"') }}
+      <fieldset class="field"><legend class="label">Account type</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="account_type" value="traveller" {% if form.get('account_type', 'traveller') == 'traveller' %}checked{% endif %}>Traveller</label>
+          <label class="chip"><input type="radio" name="account_type" value="operator" {% if form.get('account_type') == 'operator' %}checked{% endif %}>Tour operator</label>
+        </div>
+        <span class="hint">Operator accounts are reviewed before you can list packages.</span>
+      </fieldset>
+      {{ ui.field('business_name', 'Business name (operators)', form.get('business_name', ''), 'text', False) }}
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+    <p class="body-sm muted">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

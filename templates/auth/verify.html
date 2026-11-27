@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Enter your code{% endblock %}
+{% block content %}
+<div class="container container-narrow section" style="max-width:480px">
+  <div class="panel panel-lg stack-lg">
+    <header class="stack-sm"><h1 class="heading-xl">Check your e-mail</h1><p class="muted">Enter the 6-digit code sent to <strong>{{ email }}</strong>. It expires after 10 minutes.</p></header>
+    {% if dev_code %}<div class="alert alert-warning">{{ ui.icon('info') }}<div><strong>Development mode</strong>E-mail is not configured, so the code is shown here: <span class="num strong">{{ dev_code }}</span>. This never appears in production.</div></div>{% endif %}
+    {% if error %}<div class="alert alert-danger" role="alert">{{ ui.icon('triangle-alert') }}<span>{{ error }}</span></div>{% endif %}
+    <form method="post" class="stack">{{ ui.csrf() }}
+      {{ ui.field('otp', 'Code', '', 'text', True, None, None, 'inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" autofocus') }}
+      <button class="btn btn-primary btn-block" type="submit">Verify and continue</button></form>
+    <form method="post" action="{{ url_for('auth.resend', email=email) }}">{{ ui.csrf() }}<button class="link-action" type="submit" data-allow-repeat>{{ ui.icon('refresh-cw', 'icon-sm') }} Send a new code</button></form>
+    <p class="body-sm muted">Not there? Check your Spam and Promotions folders.</p>
+  </div>
+</div>
+{% endblock %}

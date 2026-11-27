@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ 'Edit package' if package else 'New package' }}{% endblock %}
+{% block content %}
+<div class="container container-narrow section-tight">
+  <nav class="body-sm muted"><a href="{{ url_for('vendor.dashboard') }}">{{ ui.icon('arrow-left', 'icon-sm') }} Your packages</a></nav>
+  <h1 class="display-lg" style="margin:12px 0 8px">{{ 'Edit package' if package else 'New package' }}</h1>
+  {% if package and package.status == 'published' %}<div class="alert alert-info" style="margin-bottom:16px">{{ ui.icon('info') }}<span>This package is live. Saving changes sends it back for review and hides it until it is approved again.</span></div>{% endif %}
+  <form method="post" class="panel panel-lg stack-lg" novalidate>
+    {{ ui.csrf() }}
+    <section class="stack"><h2 class="heading-md">Basics</h2>
+      {{ ui.field('title', 'Title', form.get('title', ''), 'text', True, None, errors.get('title'), 'maxlength="150"') }}
+      {{ ui.field('summary', 'One-line summary', form.get('summary', ''), 'text', True, 'Shown on the package card.', errors.get('summary'), 'maxlength="300"') }}
+      <div class="form-grid">
+        <div class="field"><label for="f-dest">Destination</label><select class="select" id="f-dest" name="destination_id"><option value="">Not listed</option>{% for d in destinations %}<option value="{{ d.id }}" {% if form.get('destination_id')|string == d.id|string %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+        {{ ui.field('duration_days', 'Duration (days)', form.get('duration_days', ''), 'number', True, None, errors.get('duration_days'), 'min="1" max="30"') }}
+      </div>
+      <div class="field"><label for="f-desc">Description</label><textarea class="textarea" id="f-desc" name="description" maxlength="5000">{{ form.get('description', '') }}</textarea></div>
+    </section>
+    <section class="stack"><h2 class="heading-md">Itinerary and inclusions</h2>
+      <div class="field"><label for="f-it">Day-by-day itinerary</label><textarea class="textarea" id="f-it" name="itinerary_text" rows="8" maxlength="8000" placeholder="Day 1: Arrive, check in, evening walk in the old city&#10;Day 2: …">{{ form.get('itinerary_text', '') }}</textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="f-inc">Included</label><textarea class="textarea" id="f-inc" name="inclusions" maxlength="2000">{{ form.get('inclusions', '') }}</textarea></div>
+        <div class="field"><label for="f-exc">Not included</label><textarea class="textarea" id="f-exc" name="exclusions" maxlength="2000">{{ form.get('exclusions', '') }}</textarea></div>
+      </div></section>
+    <section class="stack"><h2 class="heading-md">Price and policy</h2>
+      <div class="form-grid">
+        {{ ui.field('price', 'Price per person, ₹ (before tax)', form.get('price', ''), 'text', True, '5% tax is added at checkout.', errors.get('price'), 'inputmode="decimal"') }}
+        {{ ui.field('capacity', 'Maximum people per booking', form.get('capacity', ''), 'number', False, None, errors.get('capacity'), 'min="1" max="500"') }}
+      </div>
+      <fieldset class="field"><legend class="label">Cancellation policy</legend>
+        <div class="stack-sm">{% for k, v in policy_text.items() %}<label class="check" style="align-items:flex-start"><input type="radio" name="cancellation_policy" value="{{ k }}" {% if form.get('cancellation_policy', 'partial') == k %}checked{% endif %}><span><span class="strong">{{ policy_short[k] }}</span><br><span class="body-sm muted">{{ v }}</span></span></label>{% endfor %}</div></fieldset>
+    </section>
+    <section class="stack"><h2 class="heading-md">Photo</h2>
+      {{ ui.field('image_url', 'Photo link (https)', form.get('image_url', ''), 'url', False, 'Use a real, recent photo of this trip or place, landscape, at least 1600 px wide. Avoid stock images of other places.', errors.get('image_url')) }}</section>
+    <div class="row"><button class="btn btn-primary" type="submit">Save</button><span class="body-sm muted">Saved packages stay drafts until you submit them for review.</span></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}People and ideas · {{ trip.title }}{% endblock %}
+{% block content %}
+{% include "trips/_header.html" %}
+<div class="container">
+  <div class="layout-aside section-tight">
+    <section class="stack" id="proposals" aria-labelledby="prop-title">
+      <div class="stack-sm"><h2 class="heading-lg" id="prop-title">Ideas to vote on</h2>
+        <p class="muted body-sm">Anyone on the trip can suggest a place and vote. {{ 'You' if can_edit else 'Owners and editors' }} can add the winners to the itinerary.</p></div>
+      <form method="post" action="{{ url_for('trips.propose', trip_id=trip.id) }}" class="panel stack">
+        {{ ui.csrf() }}
+        <div class="form-grid">
+          {% if places %}<div class="field"><label for="pr-place">Place <span class="muted">(optional)</span></label><select class="select" id="pr-place" name="place_id"><option value="">Not a listed place</option>{% for p in places %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></div>{% endif %}
+          <div class="field {{ '' if places else 'span-2' }}"><label for="pr-title">Suggestion</label><input class="input" id="pr-title" name="title" maxlength="150" placeholder="e.g. Morning boat ride"></div>
+          <div class="field span-2"><label for="pr-desc">Why <span class="muted">(optional)</span></label><input class="input" id="pr-desc" name="description" maxlength="500"></div>
+        </div>
+        <div><button class="btn btn-dark btn-sm" type="submit">Suggest it</button></div>
+      </form>
+      {% if proposals %}
+      <div class="stack">
+        {% for p in proposals %}{% set t = tallies[p.id] %}{% set mine = my_votes.get(p.id) %}
+        <article class="panel stack-sm" id="proposal-{{ p.id }}">
+          <div class="row-between">
+            <div><h3 class="panel-title">{{ p.title }}</h3><p class="body-sm muted">Suggested by {{ p.author.display_name }} · {{ p.created_at|shortdate }}</p></div>
+            {% if p.status != 'open' %}{{ ui.badge('Added to itinerary' if p.status == 'added' else 'Closed', 'success' if p.status == 'added' else 'neutral') }}{% endif %}
+          </div>
+          {% if p.description %}<p class="body-sm">{{ p.description }}</p>{% endif %}
+          <div class="row-between">
+            <div class="row" role="group" aria-label="Votes for {{ p.title }}">
+              {% if p.status == 'open' %}
+              <form method="post" action="{{ url_for('trips.vote', trip_id=trip.id, pid=p.id) }}">{{ ui.csrf() }}<input type="hidden" name="value" value="1">
+                <button class="btn btn-sm {{ 'btn-dark' if mine == 1 else 'btn-secondary' }}" type="submit" aria-pressed="{{ 'true' if mine == 1 else 'false' }}">{{ ui.icon('thumbs-up', 'icon-sm') }} Yes · <span class="num">{{ t[0] }}</span></button></form>
+              <form method="post" action="{{ url_for('trips.vote', trip_id=trip.id, pid=p.id) }}">{{ ui.csrf() }}<input type="hidden" name="value" value="-1">
+                <button class="btn btn-sm {{ 'btn-dark' if mine == -1 else 'btn-secondary' }}" type="submit" aria-pressed="{{ 'true' if mine == -1 else 'false' }}">{{ ui.icon('thumbs-down', 'icon-sm') }} No · <span class="num">{{ t[1] }}</span></button></form>
+              {% if mine %}<span class="body-sm muted">Your vote: {{ 'yes' if mine == 1 else 'no' }} (press again to withdraw)</span>{% endif %}
+              {% else %}<span class="body-sm muted">Final: {{ t[0] }} yes · {{ t[1] }} no</span>{% endif %}
+            </div>
+            {% if can_edit and p.status == 'open' %}
+            <form method="post" action="{{ url_for('trips.resolve_proposal', trip_id=trip.id, pid=p.id) }}" class="row">
+              {{ ui.csrf() }}<label class="sr-only" for="pd-{{ p.id }}">Day</label>
+              <select class="select" id="pd-{{ p.id }}" name="day_index" style="width:auto;min-height:36px;padding-top:6px;padding-bottom:6px">{% for i in range(trip.day_count) %}<option value="{{ i }}">Day {{ i + 1 }}</option>{% endfor %}</select>
+              <button class="btn btn-primary btn-sm" name="action" value="add" type="submit">Add to itinerary</button>
+              <button class="btn btn-ghost btn-sm" name="action" value="dismiss" type="submit">Close</button>
+            </form>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<div class="panel">{{ ui.empty('thumbs-up', 'No ideas yet', 'Suggest a place or activity above, then let everyone vote.') }}</div>{% endif %}
+    </section>
+
+    <aside class="stack sticky">
+      <section class="panel stack" aria-labelledby="mem-title">
+        <h2 class="panel-title" id="mem-title">{{ ui.icon('users', 'icon-sm') }} People on this trip</h2>
+        <div class="list-rows">
+          {% for m in members %}
+          <div class="stack-sm" style="padding:12px 0">
+            <div class="row-between">
+              <div class="row"><span class="avatar">{{ m.user.initials if m.user else m.email[0]|upper }}</span>
+                <div><div class="strong body-sm">{{ m.user.display_name if m.user else m.email }}</div><div class="body-sm muted">{{ m.role|title }}</div></div></div>
+              {{ ui.badge(m.status|title, status_tone(m.status)) if m.status != 'accepted' }}
+            </div>
+            {% if member.role == 'owner' and m.role != 'owner' %}
+            <form method="post" action="{{ url_for('trips.update_member', trip_id=trip.id, member_id=m.id) }}" class="row">
+              {{ ui.csrf() }}<label class="sr-only" for="role-{{ m.id }}">Role for {{ m.email }}</label>
+              <select class="select" id="role-{{ m.id }}" name="role" style="width:auto;min-height:32px;padding:4px 32px 4px 8px;font-size:13px"><option value="editor" {% if m.role == 'editor' %}selected{% endif %}>Editor</option><option value="viewer" {% if m.role == 'viewer' %}selected{% endif %}>Viewer</option></select>
+              <button class="btn btn-ghost btn-sm" type="submit">Update</button>
+              <button class="btn btn-ghost btn-sm" name="action" value="remove" type="submit" style="color:var(--color-danger)">Remove</button>
+            </form>
+            {% if m.status == 'pending' and m.invite_token %}
+            <div class="row" style="gap:6px"><button class="link-action body-sm" type="button" data-copy="{{ url_for('trips.invitation', token=m.invite_token, _external=True) }}">{{ ui.icon('copy', 'icon-sm') }} Copy invitation link</button></div>
+            {% endif %}
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% if member.role == 'owner' %}
+        <form method="post" action="{{ url_for('trips.invite', trip_id=trip.id) }}" class="stack-sm">
+          {{ ui.csrf() }}
+          <label class="label" for="inv-email">Invite by e-mail</label>
+          <input class="input" id="inv-email" type="email" name="email" required placeholder="friend@example.com">
+          <div class="row"><label class="sr-only" for="inv-role">Role</label>
+            <select class="select" id="inv-role" name="role" style="width:auto"><option value="editor">Can edit</option><option value="viewer">Can view and vote</option></select>
+            <button class="btn btn-dark btn-sm" type="submit">{{ ui.icon('user-plus', 'icon-sm') }} Invite</button></div>
+        </form>
+        {% else %}
+        {{ ui.confirm_form(url_for('trips.leave', trip_id=trip.id), 'Leave this trip', 'Leave “' ~ trip.title ~ '”?', 'You will lose access unless the owner invites you again.', 'btn btn-ghost btn-sm') }}
+        {% endif %}
+      </section>
+      <section class="panel stack-sm"><h2 class="panel-title">Who can do what</h2>
+        <ul class="body-sm muted stack-sm" style="padding-left:18px;margin:0">
+          <li><strong>Owner</strong>: everything, including inviting people and deleting the trip.</li>
+          <li><strong>Editor</strong>: change the itinerary, trip details and packing list.</li>
+          <li><strong>Viewer</strong>: see the plan, suggest ideas, vote and record expenses.</li>
+          <li>Documents are private to the person who uploads them.</li>
+        </ul></section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

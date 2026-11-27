@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Bookings and refunds{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><h1 class="display-lg">Bookings and refunds</h1>
+    <nav class="chips"><a class="chip {{ 'is-active' if not status }}" href="{{ url_for('admin.bookings') }}">All</a>{% for s in statuses %}<a class="chip {{ 'is-active' if s == status }}" href="{{ url_for('admin.bookings', status=s) }}">{{ s }}</a>{% endfor %}</nav>
+    {% if not gateway %}<div class="alert alert-warning">{{ ui.icon('triangle-alert') }}<span>No payment keys are configured, so refunds cannot be sent from here.</span></div>{% endif %}</header>
+  <div class="table-wrap" style="margin-bottom:64px"><table class="table table-stack">
+    <thead><tr><th>Booking</th><th>Traveller</th><th>Date</th><th>Status</th><th class="num">Total</th><th class="num">Refund</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>{% for b in bookings %}
+      <tr><td data-label="Booking"><span class="strong">#{{ b.id }}</span> {{ b.service_name }}{% if b.is_sample %} {{ ui.sample_badge() }}{% endif %}</td>
+        <td data-label="Traveller">{{ b.user.display_name }}</td><td data-label="Date">{{ b.travel_date|nicedate }}</td>
+        <td data-label="Status">{{ ui.badge(b.status) }}</td><td class="num" data-label="Total">{{ b.total_paise|inr }}</td>
+        <td class="num" data-label="Refund">{{ b.refund_paise|inr if b.refund_paise else '—' }}</td>
+        <td>{% if b.status == 'Refund requested' %}
+          <div class="row" style="justify-content:flex-end">
+          {{ ui.confirm_form(url_for('admin.bookings', status=status), 'Send refund', 'Refund ' ~ (b.refund_paise|inr) ~ ' for booking #' ~ b.id ~ '?', 'This asks Razorpay to return the money to the traveller. It cannot be undone from here.', 'btn btn-primary btn-sm', None, 'Send refund', '<input type="hidden" name="booking_id" value="' ~ b.id ~ '"><input type="hidden" name="action" value="refund">') }}
+          {{ ui.confirm_form(url_for('admin.bookings', status=status), 'Decline', 'Decline the refund for booking #' ~ b.id ~ '?', 'The booking stays confirmed and the traveller is notified.', 'btn btn-ghost btn-sm', None, 'Decline refund', '<input type="hidden" name="booking_id" value="' ~ b.id ~ '"><input type="hidden" name="action" value="decline_refund">') }}</div>
+        {% elif b.status == 'Refund processing' %}
+          <form method="post" action="{{ url_for('admin.bookings', status=status) }}">{{ ui.csrf() }}<input type="hidden" name="booking_id" value="{{ b.id }}"><button class="btn btn-secondary btn-sm" name="action" value="sync" type="submit">{{ ui.icon('refresh-cw', 'icon-sm') }} Check status</button></form>
+        {% endif %}</td></tr>
+    {% else %}<tr><td colspan="7" class="muted">No bookings with this status.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

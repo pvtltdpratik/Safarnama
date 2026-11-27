@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Draft an itinerary{% endblock %}
+{% block content %}
+{% set chosen_interests = form.getlist('interests') if form.getlist is defined else [] %}
+<div class="container container-narrow section-tight">
+  <header class="stack" style="margin-bottom:24px"><span class="eyebrow">Itinerary draft</span><h1 class="display-lg">Describe the trip</h1>
+    <p class="muted body-lg">You get a day-by-day first draft with its assumptions listed. Costs are estimates. Nothing is booked, and you can change every item before saving it as a trip.</p></header>
+
+  {% if not configured %}
+  <div class="alert alert-warning" style="margin-bottom:24px">{{ ui.icon('triangle-alert') }}<div><strong>The AI planner is not set up on this server</strong>An administrator needs to add an <code>ANTHROPIC_API_KEY</code>. You can still <a href="{{ url_for('trips.new') }}">plan a trip by hand</a>.</div></div>
+  {% endif %}
+  {% if errors._ %}<div class="alert alert-danger" role="alert" style="margin-bottom:16px">{{ ui.icon('triangle-alert') }}<span>{{ errors._ }}</span></div>{% endif %}
+
+  <form method="post" class="panel stack" style="margin-bottom:24px">
+    {{ ui.csrf() }}<input type="hidden" name="step" value="parse">
+    <label class="label" for="prompt">In your own words</label>
+    <div class="row"><input class="input" id="prompt" name="prompt" style="flex:1 1 300px" placeholder="4 days in Goa, ₹25,000, family of 4" value="{{ form.get('prompt', '') }}" maxlength="300">
+      <button class="btn btn-secondary" type="submit">Fill in the form</button></div>
+    <p class="hint">We read the destination, number of days, budget and group from your sentence. Check the details below before generating.</p>
+  </form>
+
+  <form method="post" class="panel panel-lg stack-lg" novalidate>
+    {{ ui.csrf() }}<input type="hidden" name="step" value="generate">
+    <section class="stack"><h2 class="heading-md">Where and how long</h2>
+      <div class="form-grid">
+        <div class="field"><label for="f-dest">Destination</label><select class="select" id="f-dest" name="destination_id"><option value="">Somewhere else</option>{% for d in destinations %}<option value="{{ d.id }}" {% if form.get('destination_id')|string == d.id|string %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+        {{ ui.field('destination', 'Or type it', form.get('destination', ''), 'text', False, None, errors.get('destination')) }}
+        {{ ui.field('days', 'Number of days', form.get('days', ''), 'number', True, None, errors.get('days'), 'min="1" max="14"') }}
+        {{ ui.field('start_date', 'Start date', form.get('start_date', ''), 'date', False, 'Leave empty if you have not decided.', errors.get('start_date')) }}
+      </div></section>
+    <section class="stack"><h2 class="heading-md">Who and how much</h2>
+      <div class="form-grid">
+        {{ ui.field('travellers', 'Travellers', form.get('travellers', ''), 'number', True, None, errors.get('travellers'), 'min="1" max="30"') }}
+        <div class="field"><label for="f-tt">Travelling as</label><select class="select" id="f-tt" name="traveller_type"><option value="">Not specified</option>{% for v in ['solo', 'couple', 'family', 'friends'] %}<option value="{{ v }}" {% if form.get('traveller_type') == v %}selected{% endif %}>{{ v|title }}</option>{% endfor %}</select></div>
+        {{ ui.field('budget', 'Budget, ₹', form.get('budget', ''), 'number', True, None, errors.get('budget'), 'min="500" step="100"') }}
+        <fieldset class="field"><legend class="label">The budget is</legend><div class="chips">
+          <label class="chip"><input type="radio" name="budget_basis" value="total" {% if form.get('budget_basis', 'total') == 'total' %}checked{% endif %}>For the whole group</label>
+          <label class="chip"><input type="radio" name="budget_basis" value="per_person" {% if form.get('budget_basis') == 'per_person' %}checked{% endif %}>Per person</label></div></fieldset>
+      </div></section>
+    <section class="stack"><h2 class="heading-md">Style <span class="muted body-sm" style="font-family:var(--font-ui)">(optional)</span></h2>
+      <fieldset class="field"><legend class="label">Pace</legend><div class="chips">{% for k, v in paces.items() %}<label class="chip"><input type="radio" name="pace" value="{{ k }}" {% if form.get('pace', 'balanced') == k %}checked{% endif %}>{{ v }}</label>{% endfor %}</div></fieldset>
+      <fieldset class="field"><legend class="label">Interests</legend><div class="chips">{% for i in interests %}<label class="chip"><input type="checkbox" name="interests" value="{{ i }}" {% if i in chosen_interests %}checked{% endif %}>{{ i }}</label>{% endfor %}</div></fieldset>
+      {{ ui.field('start_from', 'Arriving from / getting around', form.get('start_from', current_user.home_city or ''), 'text', False, 'e.g. “Flying in from Pune, no car”.') }}
+    </section>
+    <div class="row"><button class="btn btn-primary" type="submit" {% if not configured %}disabled{% endif %}>{{ ui.icon('wand-sparkles', 'icon-sm') }} Generate draft</button>
+      <span class="body-sm muted">Usually takes 20–60 seconds.</span></div>
+  </form>
+</div>
+{% endblock %}

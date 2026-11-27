@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Flights{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><span class="eyebrow">Getting there</span><h1 class="display-lg">Flights</h1>
+    <form method="get" class="row" style="align-items:flex-end" role="search">
+      <div class="field" style="flex:1 1 140px"><label for="o">From (airport code)</label><input class="input" id="o" name="origin" value="{{ origin }}" maxlength="3" placeholder="PNQ" style="text-transform:uppercase" required></div>
+      <div class="field" style="flex:1 1 140px"><label for="dst">To (airport code)</label><input class="input" id="dst" name="destination" value="{{ destination }}" maxlength="3" placeholder="DEL" style="text-transform:uppercase" required></div>
+      <div class="field" style="flex:1 1 170px"><label for="dt">Date</label><input class="input" id="dt" type="date" name="date" value="{{ travel_date }}" min="{{ today.isoformat() }}" required></div>
+      <button class="btn btn-dark" type="submit">{{ ui.icon('search', 'icon-sm') }} Search flights</button>
+    </form>
+  </header>
+  {% if provider == 'demo' %}<div class="alert alert-info" style="margin-bottom:16px">{{ ui.icon('info') }}<div><strong>Sample schedules</strong>Flight search is running on development sample data: flight numbers, times and prices are fictional. Set <code>FLIGHT_PROVIDER</code> to use a live schedule provider.</div></div>{% endif %}
+  <div class="alert alert-info" style="margin-bottom:24px">{{ ui.icon('train-front') }}<span>Train, bus and cab search are not available yet. No provider is connected for them.</span></div>
+  {% if error %}<div class="alert alert-danger" role="alert" style="margin-bottom:16px">{{ ui.icon('triangle-alert') }}<span>{{ error }}</span></div>{% endif %}
+  {% if results %}
+  <p class="muted body-sm" style="margin-bottom:12px">{{ results|length }} flight{{ 's' if results|length != 1 }} · {{ origin }} to {{ destination }} · {{ travel_date }}{% if updated %} · schedule fetched at {{ updated }}{% endif %}</p>
+  <div class="table-wrap" style="margin-bottom:64px"><table class="table table-stack">
+    <thead><tr><th>Flight</th><th>Departs</th><th>Arrives</th><th>Status</th><th class="num">Fare per person</th><th><span class="sr-only">Book</span></th></tr></thead>
+    <tbody>{% for f in results %}
+      <tr><td data-label="Flight"><span class="strong">{{ f.flight_number }}</span><div class="body-sm muted">{{ f.airline or 'Airline not reported' }}</div></td>
+        <td data-label="Departs" class="num">{{ f.departure_time or '—' }}</td><td data-label="Arrives" class="num">{{ f.arrival_time or '—' }}</td>
+        <td data-label="Status">{{ f.status or 'Scheduled' }}{% if f.seats_left is not none %}<div class="body-sm muted">{{ 'Sold out' if f.seats_left == 0 else f.seats_left ~ ' seats left' }}</div>{% endif %}</td>
+        <td class="num" data-label="Fare">{{ f.price_paise|inr if f.price_paise is not none else 'Not available' }}</td>
+        <td>{% if f.price_paise is not none and f.seats_left %}
+          {% if current_user.is_authenticated %}
+          <form method="post" action="{{ url_for('transport.book_flight') }}" class="row" style="justify-content:flex-end">{{ ui.csrf() }}
+            <input type="hidden" name="flight_number" value="{{ f.flight_number }}"><input type="hidden" name="origin" value="{{ origin }}"><input type="hidden" name="destination" value="{{ destination }}"><input type="hidden" name="date" value="{{ travel_date }}">
+            <label class="sr-only" for="px-{{ loop.index }}">Passengers</label><input class="input" id="px-{{ loop.index }}" type="number" name="passengers" min="1" max="{{ [9, f.seats_left]|min }}" value="1" style="width:72px;min-height:36px">
+            <button class="btn btn-primary btn-sm" type="submit">Hold seats</button></form>
+          {% else %}<a class="btn btn-secondary btn-sm" href="{{ url_for('auth.login', next=request.full_path) }}">Sign in to book</a>{% endif %}
+        {% else %}<span class="body-sm muted">Not bookable here</span>{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% elif searched and not error %}
+  <div class="panel" style="margin-bottom:64px">{{ ui.empty('plane', 'No flights found', 'Try another date, or check the airport codes.') }}</div>
+  {% elif not searched %}
+  <div class="panel" style="margin-bottom:64px">{{ ui.empty('plane', 'Search for a flight', 'Enter two airport codes and a date. Destination pages show the nearest airport code.') }}</div>
+  {% endif %}
+</div>
+{% endblock %}

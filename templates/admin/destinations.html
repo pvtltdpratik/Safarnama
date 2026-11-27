@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Destinations{% endblock %}
+{% block content %}
+{% set d = edit %}
+<div class="container">
+  <header class="page-head"><h1 class="display-lg">Destinations</h1></header>
+  <div class="layout-aside" style="padding-bottom:64px">
+    <div class="table-wrap" style="align-self:start"><table class="table table-stack">
+      <thead><tr><th>Destination</th><th>Map location</th><th>Photo</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>{% for x in destinations %}
+        <tr><td data-label="Destination"><span class="strong">{{ x.name }}</span><div class="body-sm muted">{{ x.location }}{% if x.category %} · {{ x.category }}{% endif %}{% if x.is_sample %} · sample{% endif %}</div></td>
+          <td data-label="Map">{{ 'Set' if x.latitude is not none else 'Missing' }}</td>
+          <td data-label="Photo">{{ 'Own photo' if x.image_url else 'Representative' }}</td>
+          <td><div class="row" style="justify-content:flex-end"><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.destinations', edit=x.id) }}">Edit</a>
+            {{ ui.confirm_form(url_for('admin.destinations'), 'Delete', 'Delete ' ~ x.name ~ '?', 'Its places are deleted too. Destinations used by trips or stays cannot be deleted.', 'btn btn-ghost btn-sm', None, 'Delete', '<input type="hidden" name="id" value="' ~ x.id ~ '"><input type="hidden" name="action" value="delete">') }}</div></td></tr>
+      {% else %}<tr><td colspan="4" class="muted">No destinations yet.</td></tr>{% endfor %}</tbody></table></div>
+    <form method="post" class="panel stack sticky">
+      {{ ui.csrf() }}<input type="hidden" name="action" value="{{ 'update' if d else 'create' }}">{% if d %}<input type="hidden" name="id" value="{{ d.id }}">{% endif %}
+      <h2 class="panel-title">{{ 'Edit ' ~ d.name if d else 'Add a destination' }}</h2>
+      {{ ui.field('name', 'Name', d.name if d else '', 'text', True) }}
+      {{ ui.field('location', 'State / region', d.location if d else '', 'text', False) }}
+      <div class="field"><label for="f-cat">Category</label><select class="select" id="f-cat" name="category">{% for c in ['heritage', 'beaches', 'adventure', 'religious', 'nature', 'city'] %}<option value="{{ c }}" {% if d and d.category == c %}selected{% endif %}>{{ c|title }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="f-desc">Description</label><textarea class="textarea" id="f-desc" name="description">{{ d.description if d and d.description else '' }}</textarea></div>
+      {{ ui.field('best_season', 'Best season', d.best_season if d else '', 'text', False, 'e.g. “October to March”.') }}
+      {{ ui.field('best_time_note', 'Seasonal note', d.best_time_note if d else '', 'text', False) }}
+      <div class="form-grid">{{ ui.field('latitude', 'Latitude', d.latitude if d else '', 'text', False, attrs='inputmode="decimal"') }}{{ ui.field('longitude', 'Longitude', d.longitude if d else '', 'text', False, attrs='inputmode="decimal"') }}</div>
+      {{ ui.field('airport_iata', 'Nearest airport code', d.airport_iata if d else '', 'text', False, attrs='maxlength="3"') }}
+      {{ ui.field('image_url', 'Photo link (https)', d.image_url if d else '', 'url', False, 'A real photo of this destination. Without one, a representative category photo is shown and labelled.') }}
+      {{ ui.field('image_credit', 'Photo credit', d.image_credit if d else '', 'text', False) }}
+      <div class="row"><button class="btn btn-primary" type="submit">Save</button>{% if d %}<a class="btn btn-ghost" href="{{ url_for('admin.destinations') }}">Cancel</a>{% endif %}</div>
+    </form>
+  </div>
+</div>
+{% endblock %}

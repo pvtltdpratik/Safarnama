@@ -1,195 +1,100 @@
 {% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Travel Setu{% endblock %}
 {% block content %}
-
-<!-- Hero Section -->
+{% set hero = destination_photo(photographed[0] if photographed else None, 2000, 1200) %}
 <section class="hero">
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-        <h1 class="hero-title">🌍 Explore India with <span class="text-gold">TravelSetu</span></h1>
-        <p class="hero-subtitle">AI-Powered Travel Platform - Flights, Hotels, Trains, Buses & More</p>
-        
-        <div class="hero-search">
-            <a href="{{ url_for('flights') }}" class="hero-btn">✈️ Flights</a>
-            <a href="{{ url_for('hotels') }}" class="hero-btn">🏨 Hotels</a>
-            <a href="{{ url_for('trains') }}" class="hero-btn">🚂 Trains</a>
-            <a href="{{ url_for('packages') }}" class="hero-btn">🎁 Packages</a>
-        </div>
+  <img src="{{ hero[0] }}" alt="" width="2000" height="1200" fetchpriority="high">
+  <div class="container on-dark">
+    <div class="stack" style="gap:16px">
+      <span class="eyebrow">Plan travel in India, together</span>
+      <h1 class="display-xl">Every day of the trip, <span class="italic-accent">in one place.</span></h1>
+      <p class="lede">Find places worth the journey, build a day-by-day plan with the people you travel with, and keep stays, bookings and tickets together.</p>
     </div>
+    <form class="search-bar" method="get" action="{{ url_for('places.search') }}" role="search" aria-label="Search places">
+      <div class="cell">
+        <label for="hero-q">Where</label>
+        <input id="hero-q" name="q" list="dest-names" placeholder="A city, fort, beach or market" autocomplete="off">
+        <datalist id="dest-names">{% for n in destination_names %}<option value="{{ n }}">{% endfor %}</datalist>
+      </div>
+      <div class="cell">
+        <label for="hero-cat">Looking for</label>
+        <select id="hero-cat" name="category">
+          <option value="">Anything</option><option value="heritage">Heritage</option><option value="nature">Nature</option>
+          <option value="beach">Beaches</option><option value="spiritual">Spiritual</option><option value="market">Markets</option><option value="museum">Museums</option>
+        </select>
+      </div>
+      <div class="cell">
+        <span class="label" style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)">Or start planning</span>
+        <a class="link-action" href="{{ url_for('trips.new') }}" style="min-height:30px">Create a trip {{ ui.icon('arrow-right', 'icon-sm') }}</a>
+      </div>
+      <div class="go"><button class="btn btn-primary" type="submit">{{ ui.icon('search') }} Search</button></div>
+    </form>
+  </div>
+  {% if hero[2] == 'representative' %}<span class="photo-note">Representative photo</span>{% endif %}
 </section>
 
-<!-- Stats Section -->
-<section class="stats-section">
-    <div class="container">
-        <div class="stats-grid">
-            <div class="stat-item">
-                <span class="stat-number">{{ total_destinations }}+</span>
-                <span class="stat-label">Destinations</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number">{{ total_users }}+</span>
-                <span class="stat-label">Happy Travelers</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number">500+</span>
-                <span class="stat-label">Hotels</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number">24/7</span>
-                <span class="stat-label">Support</span>
-            </div>
-        </div>
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="intro">
+        <span class="eyebrow">Destinations</span>
+        <h2 class="heading-xl">Places to start with</h2>
+        <p class="muted body-lg">Each guide lists notable places, the best season to go, a live forecast, and stays you can book.</p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('main.destinations') }}">All destinations {{ ui.icon('arrow-right', 'icon-sm') }}</a>
     </div>
+    {% if featured %}
+    <div class="grid-3">
+      {% for d in featured[:6] %}{{ ui.dest_tile(d) }}{% endfor %}
+    </div>
+    {% else %}
+    {{ ui.empty('map', 'No destinations yet', 'An administrator can add destinations from the administration pages.') }}
+    {% endif %}
+  </div>
 </section>
 
-<!-- Services Section -->
-<section class="services-section">
-    <div class="container">
-        <h2 class="section-title text-center">🚀 Our Services</h2>
-        <p class="section-subtitle text-center">Everything you need for your perfect trip</p>
-        
-        <div class="services-grid">
-            <a href="{{ url_for('flights') }}" class="service-card">
-                <div class="service-icon">✈️</div>
-                <h3>Flights</h3>
-                <p>Domestic & International flights at best prices</p>
-            </a>
-            <a href="{{ url_for('hotels') }}" class="service-card">
-                <div class="service-icon">🏨</div>
-                <h3>Hotels</h3>
-                <p>500+ hotels across India</p>
-            </a>
-            <a href="{{ url_for('trains') }}" class="service-card">
-                <div class="service-icon">🚂</div>
-                <h3>Trains</h3>
-                <p>IRCTC train booking made easy</p>
-            </a>
-            <a href="{{ url_for('buses') }}" class="service-card">
-                <div class="service-icon">🚌</div>
-                <h3>Buses</h3>
-                <p>AC & Non-AC buses for all routes</p>
-            </a>
-            <a href="{{ url_for('cabs') }}" class="service-card">
-                <div class="service-icon">🚖</div>
-                <h3>Cabs</h3>
-                <p>Airport transfers & outstation</p>
-            </a>
-            <a href="{{ url_for('villas') }}" class="service-card">
-                <div class="service-icon">🏡</div>
-                <h3>Villas</h3>
-                <p>Luxury villas for family vacations</p>
-            </a>
-            <a href="{{ url_for('packages') }}" class="service-card">
-                <div class="service-icon">🎁</div>
-                <h3>Packages</h3>
-                <p>Curated holiday packages</p>
-            </a>
-            <a href="{{ url_for('tours') }}" class="service-card">
-                <div class="service-icon">🎢</div>
-                <h3>Tours</h3>
-                <p>Guided tours & activities</p>
-            </a>
-        </div>
+<section class="section band-dark on-dark">
+  <div class="container">
+    <div class="section-head">
+      <div class="intro">
+        <span class="eyebrow">How it works</span>
+        <h2 class="heading-xl">From an idea to a plan everyone can follow</h2>
+      </div>
     </div>
+    <ol class="steps">
+      <li><h3>Discover</h3><p class="muted">Search places by city and kind, on a list or a map, and save the ones you like.</p></li>
+      <li><h3>Plan</h3><p class="muted">Lay out each day, drag things into order, and keep an eye on the estimated budget.</p></li>
+      <li><h3>Coordinate</h3><p class="muted">Invite the people you travel with, vote on ideas, and split shared costs fairly.</p></li>
+      <li><h3>Keep it together</h3><p class="muted">Bookings, packing lists and private copies of tickets and IDs, all with the trip.</p></li>
+    </ol>
+  </div>
 </section>
 
-<!-- Featured Destinations -->
-<section class="featured-section">
-    <div class="container">
-        <h2 class="section-title text-center">🌟 Featured Destinations</h2>
-        <p class="section-subtitle text-center">Handpicked places just for you</p>
-        
-        <div class="destinations-grid">
-            {% for dest in featured %}
-            <a href="{{ url_for('destination_detail', id=dest.id) }}" class="destination-card">
-                <div class="dest-image">
-                    <img src="{{ get_destination_image(dest, 400, 300) }}" alt="{{ dest.name }}">
-                    <span class="dest-category">{{ dest.category }}</span>
-                </div>
-                <div class="dest-body">
-                    <h3>{{ dest.name }}</h3>
-                    <p class="dest-location"><i class="fas fa-map-marker-alt"></i> {{ dest.location }}</p>
-                    <div class="dest-footer">
-                        <span class="dest-rating">⭐ {{ dest.rating }}</span>
-                        <span class="dest-price">₹{{ dest.price_per_day }}/day</span>
-                    </div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-        
-        <div class="text-center mt-30">
-            <a href="{{ url_for('destinations') }}" class="btn btn-primary btn-lg">
-                View All Destinations <i class="fas fa-arrow-right"></i>
-            </a>
-        </div>
+<section class="section">
+  <div class="container feature-split">
+    <div class="media">
+      {% set p2 = destination_photo(photographed[1] if photographed|length > 1 else (photographed[0] if photographed else None), 1400, 1050) %}
+      <img src="{{ p2[0] }}" alt="{{ p2[1] }}" loading="lazy" width="1400" height="1050">
+      {% if p2[2] == 'representative' %}<span class="photo-note">Representative photo</span>{% endif %}
     </div>
+    <div class="stack-lg">
+      <span class="eyebrow">Draft an itinerary</span>
+      <h2 class="heading-xl">Describe the trip. Get a first draft to edit.</h2>
+      <p class="body-lg muted">Type something like <span class="strong" style="color:var(--color-teal)">“4 days in Goa, ₹25,000, family of 4”</span>. You get a day-by-day draft with its assumptions spelled out and costs marked as estimates. Change anything, then save it as a trip.</p>
+      <div class="row"><a class="btn btn-dark" href="{{ url_for('ai.new') }}">{{ ui.icon('wand-sparkles', 'icon-sm') }} Draft an itinerary</a>
+        <a class="btn btn-secondary" href="{{ url_for('trips.new') }}">Plan by hand</a></div>
+    </div>
+  </div>
 </section>
 
-<!-- Categories Section -->
-<section class="categories-section">
-    <div class="container">
-        <h2 class="section-title text-center">🏷️ Explore by Category</h2>
-        
-        <div class="categories-grid">
-            {% for cat in categories %}
-            <a href="{{ url_for('destinations', category=cat) }}" class="category-card category-{{ cat }}">
-                <div class="category-icon">
-                    {% if cat == 'beaches' %}🏖️
-                    {% elif cat == 'adventure' %}⛰️
-                    {% elif cat == 'religious' %}🛕
-                    {% elif cat == 'heritage' %}🏰
-                    {% endif %}
-                </div>
-                <h3>{{ cat|capitalize }}</h3>
-            </a>
-            {% endfor %}
-        </div>
-    </div>
+{% if packages %}
+<section class="section-tight">
+  <div class="container">
+    <div class="section-head"><div class="intro"><span class="eyebrow">From tour operators</span><h2 class="heading-xl">Packages</h2></div>
+      <a class="btn btn-secondary" href="{{ url_for('main.packages') }}">All packages</a></div>
+    <div class="grid-3">{% for p in packages %}{% include "_package_card.html" %}{% endfor %}</div>
+  </div>
 </section>
-
-<!-- Why Choose Us -->
-<section class="why-section">
-    <div class="container">
-        <h2 class="section-title text-center">💡 Why Choose TravelSetu?</h2>
-        
-        <div class="why-grid">
-            <div class="why-card">
-                <div class="why-icon">🤖</div>
-                <h3>AI Recommendations</h3>
-                <p>Smart suggestions based on your preferences</p>
-            </div>
-            <div class="why-card">
-                <div class="why-icon">💰</div>
-                <h3>Best Prices</h3>
-                <p>Guaranteed lowest prices with price match</p>
-            </div>
-            <div class="why-card">
-                <div class="why-icon">🔒</div>
-                <h3>Secure Booking</h3>
-                <p>100% secure payments with SSL encryption</p>
-            </div>
-            <div class="why-card">
-                <div class="why-icon">📞</div>
-                <h3>24/7 Support</h3>
-                <p>Round the clock customer support</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="cta-section">
-    <div class="container">
-        <div class="cta-content">
-            <h2>Ready to Start Your Journey?</h2>
-            <p>Join thousands of happy travelers who trust TravelSetu</p>
-            {% if not current_user.is_authenticated %}
-            <a href="{{ url_for('register') }}" class="btn btn-gold btn-lg">Get Started Free</a>
-            {% else %}
-            <a href="{{ url_for('destinations') }}" class="btn btn-gold btn-lg">Explore Now</a>
-            {% endif %}
-        </div>
-    </div>
-</section>
-
+{% endif %}
 {% endblock %}

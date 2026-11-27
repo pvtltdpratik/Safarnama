@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Users and operators{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><h1 class="display-lg">Users and operators</h1>
+    <form method="get" class="row" role="search"><label class="sr-only" for="uq">Search users</label><input class="input" id="uq" name="q" value="{{ term }}" placeholder="Name, username or e-mail" style="max-width:360px"><button class="btn btn-secondary" type="submit">Search</button></form></header>
+  {% if applicants %}
+  <section class="stack" style="margin-bottom:32px"><h2 class="heading-md">Operator applications</h2>
+    {% for u in applicants %}
+    <div class="panel row-between"><div><div class="strong">{{ u.business_name or '(no business name)' }}</div><div class="body-sm muted">{{ u.display_name }} · {{ u.email }} · joined {{ u.created_at|nicedate }}</div></div>
+      <div class="row"><form method="post">{{ ui.csrf() }}<input type="hidden" name="user_id" value="{{ u.id }}"><button class="btn btn-primary btn-sm" name="action" value="approve_vendor" type="submit">Approve</button></form>
+        <form method="post">{{ ui.csrf() }}<input type="hidden" name="user_id" value="{{ u.id }}"><button class="btn btn-ghost btn-sm" name="action" value="reject_vendor" type="submit">Reject</button></form></div></div>
+    {% endfor %}</section>
+  {% endif %}
+  <div class="table-wrap" style="margin-bottom:64px"><table class="table table-stack">
+    <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>{% for u in users %}
+      <tr><td data-label="User"><span class="strong">{{ u.display_name }}</span><div class="body-sm muted">{{ u.username }} · {{ u.email }}</div></td>
+        <td data-label="Role">{{ u.role|title }}{% if u.business_name %}<div class="body-sm muted">{{ u.business_name }}</div>{% endif %}</td>
+        <td data-label="Status">{{ ui.badge('Active', 'success') if u.is_active_account else ui.badge('Suspended', 'danger') }}{% if not u.is_verified %} {{ ui.badge('E-mail not verified', 'neutral') }}{% endif %}</td>
+        <td data-label="Joined">{{ u.created_at|nicedate }}</td>
+        <td>{% if u.id != current_user.id %}
+          {% if u.is_active_account %}{{ ui.confirm_form(url_for('admin.users'), 'Suspend', 'Suspend ' ~ u.username ~ '?', 'They will be signed out and unable to sign in until reactivated.', 'btn btn-ghost btn-sm', None, 'Suspend', '<input type="hidden" name="user_id" value="' ~ u.id ~ '"><input type="hidden" name="action" value="suspend">') }}
+          {% else %}<form method="post">{{ ui.csrf() }}<input type="hidden" name="user_id" value="{{ u.id }}"><button class="btn btn-secondary btn-sm" name="action" value="reactivate" type="submit">Reactivate</button></form>{% endif %}
+        {% endif %}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No users match.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

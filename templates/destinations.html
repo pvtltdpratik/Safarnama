@@ -1,68 +1,31 @@
 {% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Destinations{% endblock %}
 {% block content %}
-
-<div class="page-header">
-    <h1>🗺️ Destinations</h1>
-    <p>Explore amazing places across India</p>
-</div>
-
 <div class="container">
-    <!-- Filters -->
-    <div class="filters-bar">
-        <div class="filter-categories">
-            <a href="{{ url_for('destinations') }}" class="filter-btn {% if not current_category %}active{% endif %}">All</a>
-            {% for cat in categories %}
-            <a href="{{ url_for('destinations', category=cat) }}" 
-               class="filter-btn {% if current_category == cat %}active{% endif %}">
-                {{ cat|capitalize }}
-            </a>
-            {% endfor %}
-        </div>
-        
-        <div class="filter-sort">
-            <select onchange="window.location.href=this.value" class="form-control-sm">
-                <option value="{{ url_for('destinations', category=current_category, sort='rating') }}" 
-                        {% if current_sort == 'rating' %}selected{% endif %}>Sort by Rating</option>
-                <option value="{{ url_for('destinations', category=current_category, sort='price_low') }}"
-                        {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
-                <option value="{{ url_for('destinations', category=current_category, sort='price_high') }}"
-                        {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
-                <option value="{{ url_for('destinations', category=current_category, sort='name') }}"
-                        {% if current_sort == 'name' %}selected{% endif %}>Name: A-Z</option>
-            </select>
-        </div>
+  <header class="page-head">
+    <span class="eyebrow">Destinations</span>
+    <div class="row-between">
+      <h1 class="display-lg">Where to next</h1>
+      <form method="get" class="row" aria-label="Sort destinations">
+        {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+        <label class="label" for="sort">Sort</label>
+        <select class="select" id="sort" name="sort" style="width:auto" onchange="this.form.submit()">
+          <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most viewed</option>
+          <option value="name" {% if sort == 'name' %}selected{% endif %}>Name</option>
+        </select>
+        <noscript><button class="btn btn-secondary btn-sm">Apply</button></noscript>
+      </form>
     </div>
-    
-    <!-- Destinations Grid -->
-    {% if destinations %}
-    <div class="destinations-grid">
-        {% for dest in destinations %}
-        <a href="{{ url_for('destination_detail', id=dest.id) }}" class="destination-card">
-            <div class="dest-image">
-                <img src="{{ get_destination_image(dest, 400, 300) }}" alt="{{ dest.name }}">
-                <span class="dest-category">{{ dest.category }}</span>
-            </div>
-            <div class="dest-body">
-                <h3>{{ dest.name }}</h3>
-                <p class="dest-location"><i class="fas fa-map-marker-alt"></i> {{ dest.location }}</p>
-                <p class="dest-desc">{{ dest.description[:80] }}...</p>
-                <div class="dest-meta">
-                    <span>🗓️ {{ dest.best_season }}</span>
-                </div>
-                <div class="dest-footer">
-                    <span class="dest-rating">⭐ {{ dest.rating }}</span>
-                    <span class="dest-price">₹{{ dest.price_per_day }}/day</span>
-                </div>
-            </div>
-        </a>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="card text-center">
-        <h3>No destinations found</h3>
-        <p>Try a different category</p>
-    </div>
-    {% endif %}
+    <nav class="chips" aria-label="Filter by type">
+      <a class="chip {{ 'is-active' if not category }}" href="{{ url_for('main.destinations', sort=sort) }}" {% if not category %}aria-current="true"{% endif %}>All</a>
+      {% for c in categories %}<a class="chip {{ 'is-active' if c == category }}" href="{{ url_for('main.destinations', category=c, sort=sort) }}" {% if c == category %}aria-current="true"{% endif %}>{{ c|title }}</a>{% endfor %}
+    </nav>
+  </header>
+  {% if destinations %}
+  <div class="grid-3" style="padding-bottom:64px">{% for d in destinations %}{{ ui.dest_tile(d, d.location) }}{% endfor %}</div>
+  {% else %}
+  {{ ui.empty('map', 'No destinations match', 'Try another filter.', url_for('main.destinations'), 'Show all destinations') }}
+  {% endif %}
 </div>
-
 {% endblock %}

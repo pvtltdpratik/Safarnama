@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Trip invitation{% endblock %}
+{% block content %}
+<div class="container container-narrow section" style="max-width:560px">
+  <div class="panel panel-lg stack-lg">
+    <span class="eyebrow">Invitation</span>
+    <h1 class="heading-xl">{{ trip.title }}</h1>
+    <div class="trip-facts"><span>{{ ui.icon('map-pin', 'icon-sm') }} {{ trip.destination_name }}</span><span>{{ ui.icon('calendar', 'icon-sm') }} {{ trip.start_date|shortdate }} – {{ trip.end_date|nicedate }}</span></div>
+    <p>{{ trip.owner.display_name }} invited you to join as <strong>{{ member.role }}</strong>.
+      {% if member.role == 'editor' %}You will be able to change the itinerary and packing list.{% else %}You will be able to see the plan, suggest ideas, vote and record expenses.{% endif %}</p>
+    {% if member.status == 'pending' %}
+    <form method="post" class="row">{{ ui.csrf() }}
+      <button class="btn btn-primary" name="answer" value="accept" type="submit">Join the trip</button>
+      <button class="btn btn-secondary" name="answer" value="decline" type="submit">Decline</button></form>
+    {% else %}<p class="muted">You already {{ member.status }} this invitation.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

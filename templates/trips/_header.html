@@ -1,0 +1,26 @@
+{% import "_ui.html" as ui with context %}
+<div class="container">
+  <header class="trip-head">
+    <nav class="body-sm muted"><a href="{{ url_for('trips.index') }}">Trips</a> / {{ trip.destination_name }}</nav>
+    <div class="row-between" style="align-items:flex-end">
+      <div class="stack-sm">
+        <h1 class="display-lg">{{ trip.title }}</h1>
+        <div class="trip-facts">
+          <span>{{ ui.icon('map-pin', 'icon-sm') }} {% if trip.destination_id %}<a href="{{ url_for('main.destination_detail', id=trip.destination_id) }}">{{ trip.destination_name }}</a>{% else %}{{ trip.destination_name }}{% endif %}</span>
+          <span>{{ ui.icon('calendar', 'icon-sm') }} {{ trip.start_date|shortdate }} – {{ trip.end_date|nicedate }} · {{ trip.day_count }} day{{ 's' if trip.day_count != 1 }}</span>
+          <span>{{ ui.icon('users', 'icon-sm') }} {{ trip.travellers }} traveller{{ 's' if trip.travellers != 1 }}{% if trip.traveller_type %} · {{ trip.traveller_type }}{% endif %}</span>
+          {% if trip.source == 'ai' %}<span>{{ ui.icon('wand-sparkles', 'icon-sm') }} Drafted with AI</span>{% endif %}
+          {% if member.role != 'owner' %}<span>{{ ui.badge('You are ' ~ member.role, 'info') }}</span>{% endif %}
+        </div>
+      </div>
+      {% if member.role in ('owner', 'editor') %}<a class="btn btn-secondary btn-sm" href="{{ url_for('trips.edit', trip_id=trip.id) }}">{{ ui.icon('pencil', 'icon-sm') }} Edit details</a>{% endif %}
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Trip sections">
+    <a href="{{ url_for('trips.detail', trip_id=trip.id) }}" {% if tab == 'itinerary' %}aria-current="page"{% endif %}>{{ ui.icon('route', 'icon-sm') }} Itinerary</a>
+    <a href="{{ url_for('trips.group', trip_id=trip.id) }}" {% if tab == 'group' %}aria-current="page"{% endif %}>{{ ui.icon('users', 'icon-sm') }} People &amp; ideas</a>
+    <a href="{{ url_for('trips.expenses', trip_id=trip.id) }}" {% if tab == 'expenses' %}aria-current="page"{% endif %}>{{ ui.icon('wallet', 'icon-sm') }} Expenses</a>
+    <a href="{{ url_for('trips.packing', trip_id=trip.id) }}" {% if tab == 'packing' %}aria-current="page"{% endif %}>{{ ui.icon('luggage', 'icon-sm') }} Packing</a>
+    <a href="{{ url_for('trips.documents', trip_id=trip.id) }}" {% if tab == 'documents' %}aria-current="page"{% endif %}>{{ ui.icon('lock', 'icon-sm') }} Documents</a>
+  </nav>
+</div>

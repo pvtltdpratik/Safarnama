@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Packing · {{ trip.title }}{% endblock %}
+{% block content %}
+{% include "trips/_header.html" %}
+<div class="container">
+  <div class="layout-aside section-tight">
+    <section class="stack" aria-labelledby="pk-title">
+      <div class="stack-sm"><div class="row-between"><h2 class="heading-lg" id="pk-title">Packing list</h2><span class="body-sm muted num">{{ packed }} of {{ total }} packed</span></div>
+        {% if total %}<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ packed }}" aria-label="Packing progress"><span style="width:{{ (packed * 100 / total)|round|int }}%"></span></div>{% endif %}</div>
+      {% if groups %}
+        {% for cat, items in groups.items() %}
+        <div class="panel stack-sm"><h3 class="panel-title">{{ cat }}</h3>
+          <ul class="list-rows" style="list-style:none;margin:0;padding:0">
+          {% for it in items %}
+            <li class="row-between" style="padding:8px 0">
+              <form method="post" class="row">{{ ui.csrf() }}<input type="hidden" name="action" value="toggle"><input type="hidden" name="item_id" value="{{ it.id }}">
+                <button class="btn btn-ghost btn-sm" type="submit" {% if not can_edit %}disabled{% endif %} aria-pressed="{{ 'true' if it.is_packed else 'false' }}" data-allow-repeat style="gap:10px">
+                  <span style="width:20px;height:20px;border:1.5px solid var(--color-teal);border-radius:4px;display:grid;place-items:center;{{ 'background:var(--color-teal);color:var(--color-mist)' if it.is_packed }}">{% if it.is_packed %}{{ ui.icon('check', 'icon-sm') }}{% endif %}</span>
+                  <span style="{{ 'text-decoration:line-through;opacity:.6' if it.is_packed }}">{{ it.label }}</span><span class="sr-only">{{ ', packed' if it.is_packed else ', not packed' }}</span></button></form>
+              {% if can_edit %}<form method="post">{{ ui.csrf() }}<input type="hidden" name="action" value="delete"><input type="hidden" name="item_id" value="{{ it.id }}"><button class="btn btn-ghost btn-icon" type="submit" aria-label="Remove {{ it.label }}">{{ ui.icon('x', 'icon-sm') }}</button></form>{% endif %}
+            </li>
+          {% endfor %}</ul></div>
+        {% endfor %}
+      {% else %}
+        <div class="panel">{% call ui.empty('luggage', 'Nothing on the list yet', 'Add items yourself, or start from a short list of suggestions you can edit.') %}
+          {% if can_edit %}<form method="post">{{ ui.csrf() }}<input type="hidden" name="action" value="template"><button class="btn btn-primary" type="submit">Add starter suggestions</button></form>{% endif %}
+        {% endcall %}</div>
+      {% endif %}
+    </section>
+    <aside class="stack sticky">
+      {% if can_edit %}
+      <form method="post" class="panel stack">{{ ui.csrf() }}<input type="hidden" name="action" value="add">
+        <h2 class="panel-title">{{ ui.icon('plus', 'icon-sm') }} Add an item</h2>
+        {{ ui.field('label', 'Item', '', 'text', True, attrs='maxlength="120"') }}
+        <div class="field"><label for="f-cat">Category</label><input class="input" id="f-cat" name="category" list="cats" value="Essentials" maxlength="40"><datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist></div>
+        <button class="btn btn-dark" type="submit">Add</button>
+      </form>
+      {% if groups %}<form method="post" class="panel stack-sm">{{ ui.csrf() }}<input type="hidden" name="action" value="template"><p class="body-sm muted">Add common items that are not on your list yet.</p><button class="btn btn-secondary btn-sm" type="submit">Add suggestions</button></form>{% endif %}
+      {% else %}<div class="panel body-sm muted">Viewers can see the list. Ask the owner to make you an editor to change it.</div>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

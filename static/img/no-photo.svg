@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Neutral fallback for places without a photograph: a contour pattern, deliberately not a picture of anywhere. -->
+  <rect width="1200" height="900" fill="#204654"/>
+  <g fill="none" stroke="#2C5A69" stroke-width="2">
+    <path d="M-50 720 C 200 640, 380 760, 620 690 S 1000 600, 1260 660"/>
+    <path d="M-50 640 C 210 560, 400 680, 640 610 S 1010 520, 1260 580"/>
+    <path d="M-50 560 C 220 480, 420 600, 660 530 S 1020 440, 1260 500"/>
+    <path d="M-50 480 C 230 400, 440 520, 680 450 S 1030 360, 1260 420"/>
+    <path d="M-50 400 C 240 320, 460 440, 700 370 S 1040 280, 1260 340"/>
+    <path d="M-50 320 C 250 240, 480 360, 720 290 S 1050 200, 1260 260"/>
+    <path d="M-50 240 C 260 160, 500 280, 740 210 S 1060 120, 1260 180"/>
+  </g>
+  <g fill="none" stroke="#CAFFA6" stroke-opacity=".18" stroke-width="2">
+    <ellipse cx="860" cy="300" rx="120" ry="70"/><ellipse cx="860" cy="300" rx="190" ry="115"/><ellipse cx="860" cy="300" rx="260" ry="160"/>
+  </g>
+</svg>

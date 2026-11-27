@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><h1 class="display-lg">Reviews</h1><p class="muted">Most-reported first. Hidden reviews and their photos are not shown to travellers.</p></header>
+  {% if reviews %}
+  <div class="stack" style="margin-bottom:64px">{% for r in reviews %}
+    <article class="panel stack-sm">
+      <div class="row-between"><div class="body-sm"><span class="strong">{{ r.author.display_name }}</span> · {{ r.rating }}/5 · {{ r.created_at|nicedate }} ·
+        {% if r.destination_id %}destination #{{ r.destination_id }}{% elif r.stay_id %}stay #{{ r.stay_id }}{% else %}package #{{ r.package_id }}{% endif %}{% if r.booking_id %} · verified{% endif %}</div>
+        <div class="row">{% if r.report_count %}{{ ui.badge(r.report_count ~ ' report' ~ ('s' if r.report_count != 1 else ''), 'warning') }}{% endif %}{% if r.is_hidden %}{{ ui.badge('Hidden', 'neutral') }}{% endif %}</div></div>
+      <p class="body-sm" style="white-space:pre-line">{{ r.comment }}</p>
+      {% if r.photos %}<p class="body-sm muted">{{ r.photos|length }} photo{{ 's' if r.photos|length != 1 }}: {% for p in r.photos %}<a href="{{ url_for('reviews.photo', photo_id=p.id) }}" target="_blank" rel="noopener">view {{ loop.index }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+      <form method="post">{{ ui.csrf() }}<input type="hidden" name="review_id" value="{{ r.id }}">
+        {% if r.is_hidden %}<button class="btn btn-secondary btn-sm" name="action" value="show" type="submit">Restore</button>{% else %}<button class="btn btn-ghost btn-sm" name="action" value="hide" type="submit">Hide</button>{% endif %}</form>
+    </article>
+  {% endfor %}</div>
+  {% else %}<div class="panel" style="margin-bottom:64px">{{ ui.empty('star', 'No reviews yet', 'Reviews from travellers appear here for moderation.') }}</div>{% endif %}
+</div>
+{% endblock %}

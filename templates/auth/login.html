@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="container container-narrow section" style="max-width:480px">
+  <div class="panel panel-lg stack-lg">
+    <header class="stack-sm"><h1 class="heading-xl">Sign in</h1><p class="muted">We will e-mail you a 6-digit code to finish signing in.</p></header>
+    {% if error %}<div class="alert alert-danger" role="alert">{{ ui.icon('triangle-alert') }}<span>{{ error }}</span></div>{% endif %}
+    <form method="post" class="stack">
+      {{ ui.csrf() }}<input type="hidden" name="next" value="{{ next }}">
+      {{ ui.field('username', 'Username or e-mail', request.form.get('username', ''), 'text', True, attrs='autocomplete="username" autofocus') }}
+      {{ ui.field('password', 'Password', '', 'password', True, attrs='autocomplete="current-password"') }}
+      <label class="check"><input type="checkbox" name="remember" value="1"> Keep me signed in on this device</label>
+      <button class="btn btn-primary btn-block" type="submit">Continue</button>
+    </form>
+    <p class="body-sm muted">New to Travel Setu? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

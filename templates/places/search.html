@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Places{% endblock %}
+{% block head %}{% if mapbox_token and markers %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">{% endif %}{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head">
+    <span class="eyebrow">Places</span>
+    <h1 class="display-lg">Find places to add to a trip</h1>
+    <form method="get" class="row" role="search" style="align-items:flex-end">
+      <div class="field" style="flex:2 1 260px"><label for="q">Search</label><input class="input" id="q" name="q" value="{{ term }}" placeholder="Fort, beach, market, museum…"></div>
+      <div class="field" style="flex:1 1 180px"><label for="d">Destination</label><select class="select" id="d" name="destination"><option value="">All</option>{% for d in destinations %}<option value="{{ d.id }}" {% if d.id == dest_id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+      <div class="field" style="flex:1 1 160px"><label for="c">Kind</label><select class="select" id="c" name="category"><option value="">Any</option>{% for k, v in categories.items() %}<option value="{{ k }}" {% if k == category %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+      <button class="btn btn-dark" type="submit">{{ ui.icon('search', 'icon-sm') }} Search</button>
+      {% if term or dest_id or category %}<a class="btn btn-ghost" href="{{ url_for('places.search') }}">Clear filters</a>{% endif %}
+    </form>
+  </header>
+
+  <div class="row-between" style="margin-bottom:16px">
+    <p class="muted body-sm" role="status">{{ results|length }} place{{ 's' if results|length != 1 }}{% if term %} for “{{ term }}”{% endif %}</p>
+    <div class="row view-switch" role="group" aria-label="View">
+      <button class="chip" type="button" data-view-target="split" data-view="list" aria-pressed="true">{{ ui.icon('list', 'icon-sm') }} List</button>
+      <button class="chip" type="button" data-view-target="split" data-view="map" aria-pressed="false">{{ ui.icon('map', 'icon-sm') }} Map</button>
+    </div>
+  </div>
+
+  <div class="map-split" id="split" data-view="list" style="padding-bottom:64px">
+    <div class="results-pane">
+      {% if results %}
+        {% for p in results %}
+        <article class="result" id="place-{{ p.id }}" data-place-id="{{ p.id }}" tabindex="-1">
+          <div class="thumb">{% if p.image_url %}<img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">{% else %}{{ ui.place_icon(p.category) }}{% endif %}</div>
+          <div class="stack-sm" style="gap:6px">
+            <div class="row-between"><span class="eyebrow">{{ categories.get(p.category, p.category) }} · {{ p.destination.name }}</span>{% if p.is_sample %}{{ ui.sample_badge() }}{% endif %}</div>
+            <h2 class="heading-md">{{ p.name }}</h2>
+            <p class="body-sm muted">{{ p.description }}</p>
+            <div class="meta"><span>{{ ui.icon('map-pin', 'icon-sm') }} {{ p.area }}</span></div>
+            <div class="row" style="margin-top:4px">
+              {% if markers and mapbox_token and p.latitude is not none %}<button class="btn btn-ghost btn-sm" type="button" data-show-on-map="{{ p.id }}">{{ ui.icon('map', 'icon-sm') }} Show on map</button>{% endif %}
+              {% if current_user.is_authenticated %}
+                <form method="post" action="{{ url_for('account.toggle_place', place_id=p.id) }}">{{ ui.csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+                  <button class="btn btn-ghost btn-sm" type="submit" aria-pressed="{{ 'true' if p.id in saved else 'false' }}">{{ ui.icon('bookmark', 'icon-sm') }} {{ 'Saved' if p.id in saved else 'Save' }}</button></form>
+                {% if trips %}
+                <details class="account-menu"><summary class="btn btn-secondary btn-sm" style="border-radius:6px;padding:7px 12px">{{ ui.icon('plus', 'icon-sm') }} Add to trip</summary>
+                  <div class="menu" style="min-width:280px;padding:12px">
+                    <form method="post" action="{{ url_for('places.add_to_trip', place_id=p.id) }}" class="stack-sm">{{ ui.csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+                      <label class="label" for="tr-{{ p.id }}">Trip</label><select class="select" id="tr-{{ p.id }}" name="trip_id">{% for t in trips %}<option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}</select>
+                      <label class="label" for="dy-{{ p.id }}">Day</label><input class="input" id="dy-{{ p.id }}" name="day" type="number" min="1" max="30" value="1" aria-describedby="dyh-{{ p.id }}"><span class="hint" id="dyh-{{ p.id }}">A day past the end of the trip goes on its last day.</span>
+                      <button class="btn btn-dark btn-sm" type="submit">Add</button></form></div></details>
+                {% else %}<a class="btn btn-secondary btn-sm" href="{{ url_for('trips.new', destination_id=p.destination_id) }}">{{ ui.icon('plus', 'icon-sm') }} Plan a trip</a>{% endif %}
+              {% else %}<a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login', next=request.full_path) }}">Sign in to save</a>{% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="panel">{{ ui.empty('search', 'No places found', 'Try a broader search, another destination, or clear the filters.', url_for('places.search'), 'Clear filters') }}</div>
+      {% endif %}
+    </div>
+    <div class="map-pane" aria-label="Map of results">
+      {% if not mapbox_token %}
+        <div class="map-unavailable stack"><div class="empty-icon" style="margin:0 auto">{{ ui.icon('map', 'icon-lg') }}</div><h2 class="heading-md">Map unavailable</h2>
+          <p class="body-sm muted" style="max-width:34ch">The map is not configured on this server (MAPBOX_TOKEN). Every result is still listed.</p></div>
+      {% elif not markers %}
+        <div class="map-unavailable"><p class="body-sm muted">None of these results has a map location.</p></div>
+      {% else %}
+        <div id="map" data-token="{{ mapbox_token }}"></div>
+        <script type="application/json" id="map-markers">{{ markers|tojson }}</script>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if mapbox_token and markers %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/map.js') }}" defer></script>
+{% endif %}
+{% endblock %}

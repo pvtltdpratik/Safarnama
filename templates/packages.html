@@ -1,48 +1,25 @@
 {% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Packages{% endblock %}
 {% block content %}
-
-<div class="page-header">
-    <h1>🎁 Travel Packages</h1>
-    <p>Curated holiday packages for every budget</p>
-</div>
-
 <div class="container">
-    <div class="grid grid-3">
-        {% for p in packages %}
-        <div class="card package-card">
-            <div class="package-img">
-                <img src="https://picsum.photos/seed/pkg{{ p.id }}/400/250" alt="{{ p.name }}">
-                <span class="package-duration">{{ p.duration }}</span>
-            </div>
-            <div class="package-body">
-                <h3>{{ p.name }}</h3>
-                <p class="text-muted"><i class="fas fa-map-marked-alt"></i> {{ p.destinations }}</p>
-                <p class="package-includes">✅ {{ p.includes }}</p>
-                <div class="package-rating">⭐ {{ p.rating }}</div>
-                
-                <div class="package-footer">
-                    <div>
-                        <span class="price-big">₹{{ p.price }}</span>
-                        <small>/person</small>
-                    </div>
-                    <form method="POST" action="{{ url_for('book_package', package_id=p.id) }}">
-                        <input type="hidden" name="package_name" value="{{ p.name }}">
-                        <input type="hidden" name="price" value="{{ p.price }}">
-                        <div class="form-group-inline">
-                            <select name="travelers" class="form-control-sm">
-                                {% for i in range(1, 11) %}
-                                <option value="{{ i }}">{{ i }} pax</option>
-                                {% endfor %}
-                            </select>
-                            <input type="date" name="travel_date" class="form-control-sm" required>
-                        </div>
-                        <button type="submit" class="btn btn-gold btn-block mt-10">Book Package</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
+  <header class="page-head">
+    <span class="eyebrow">Packages</span>
+    <div class="row-between">
+      <h1 class="display-lg">Trips run by local operators</h1>
+      <form method="get" class="row"><label class="label" for="pk-d">Destination</label>
+        <select class="select" id="pk-d" name="destination" style="width:auto" onchange="this.form.submit()">
+          <option value="">All</option>{% for d in destinations %}<option value="{{ d.id }}" {% if d.id == dest_id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select><noscript><button class="btn btn-secondary btn-sm">Apply</button></noscript></form>
     </div>
+    <p class="muted" style="max-width:60ch">Every package is reviewed by Travel Setu before it is listed. Prices are per person before taxes, and the cancellation policy is shown before you pay.</p>
+  </header>
+  {% if packages %}
+  <div class="grid-3" style="padding-bottom:64px">{% for p in packages %}{% include "_package_card.html" %}{% endfor %}</div>
+  {% else %}
+  {% call ui.empty('package', 'No packages yet', 'Tour operators have not published packages here yet. You can still plan the trip yourself.', url_for('trips.new'), 'Plan a trip') %}
+    <a class="link-action" href="{{ url_for('vendor.apply') }}">Are you a tour operator? List your packages</a>
+  {% endcall %}
+  {% endif %}
 </div>
-
 {% endblock %}

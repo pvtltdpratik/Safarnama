@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Package review{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><h1 class="display-lg">Package review</h1>
+    <nav class="chips">{% for s in ['submitted', 'published', 'paused', 'rejected', 'draft', 'all'] %}<a class="chip {{ 'is-active' if s == status }}" href="{{ url_for('admin.packages', status=s) }}">{{ s|title }}</a>{% endfor %}</nav></header>
+  {% if packages %}
+  <div class="stack" style="margin-bottom:64px">
+  {% for p in packages %}
+    <article class="panel stack-sm">
+      <div class="row-between"><div><h2 class="panel-title"><a href="{{ url_for('main.package_detail', id=p.id) }}">{{ p.title }}</a></h2>
+        <p class="body-sm muted">{{ p.vendor.business_name or p.vendor.display_name }} · {{ p.duration_days }} days{% if p.destination %} · {{ p.destination.name }}{% endif %} · {{ p.price_paise|inr }} per person · {{ policy_short[p.cancellation_policy] }}</p></div>
+        {{ ui.badge(p.status|title, status_tone(p.status)) }}</div>
+      <p class="body-sm">{{ p.summary }}</p>
+      {% if p.status == 'submitted' %}
+      <form method="post" class="row" style="align-items:flex-end">{{ ui.csrf() }}<input type="hidden" name="package_id" value="{{ p.id }}">
+        <div class="field" style="flex:1 1 280px"><label for="note-{{ p.id }}">Note to the operator <span class="muted">(required if rejecting)</span></label><input class="input" id="note-{{ p.id }}" name="note" maxlength="300"></div>
+        <button class="btn btn-primary btn-sm" name="action" value="publish" type="submit">Publish</button>
+        <button class="btn btn-danger btn-sm" name="action" value="reject" type="submit">Reject</button></form>
+      {% elif p.status == 'published' %}
+      <form method="post">{{ ui.csrf() }}<input type="hidden" name="package_id" value="{{ p.id }}"><button class="btn btn-ghost btn-sm" name="action" value="unpublish" type="submit">Hide from travellers</button></form>
+      {% endif %}
+    </article>
+  {% endfor %}</div>
+  {% else %}<div class="panel" style="margin-bottom:64px">{{ ui.empty('package', 'Nothing here', 'No packages have this status.') }}</div>{% endif %}
+</div>
+{% endblock %}

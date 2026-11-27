@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Expenses · {{ trip.title }}{% endblock %}
+{% block content %}
+{% include "trips/_header.html" %}
+{% macro name(uid) %}{{ 'You' if uid == current_user.id else (people[uid].display_name if people.get(uid) else 'Former member') }}{% endmacro %}
+<div class="container">
+  <div class="layout-aside section-tight">
+    <div class="stack-lg">
+      <section class="stack" aria-labelledby="bal-title">
+        <div class="row-between"><h2 class="heading-lg" id="bal-title">Balances</h2><span class="muted body-sm">Total spent: <span class="strong num">{{ total|inr }}</span></span></div>
+        <div class="table-wrap"><table class="table table-stack">
+          <thead><tr><th>Person</th><th class="num">Paid</th><th class="num">Their share</th><th class="num">Balance</th></tr></thead>
+          <tbody>
+          {% for m in members %}{% set uid = m.user_id %}{% set b = net.get(uid, 0) %}
+          <tr><td data-label="Person"><span class="strong">{{ name(uid) }}</span></td>
+            <td class="num" data-label="Paid">{{ paid.get(uid, 0)|inr }}</td><td class="num" data-label="Share">{{ share.get(uid, 0)|inr }}</td>
+            <td class="num strong" data-label="Balance">{% if b > 0 %}<span style="color:var(--color-success)">gets back {{ b|inr }}</span>{% elif b < 0 %}<span style="color:var(--color-danger)">owes {{ (-b)|inr }}</span>{% else %}settled{% endif %}</td></tr>
+          {% endfor %}
+          </tbody></table></div>
+        <p class="body-sm muted">Balance = what someone paid for the group − their share of each expense they were part of ± repayments recorded below. Shares are split equally; any leftover paisa goes to the first people in the split, so totals always add up exactly.</p>
+        {% if transfers %}
+        <div class="panel panel-soft stack-sm"><h3 class="panel-title">To settle up</h3>
+          {% for frm, to, amt in transfers %}<div class="row-between body-sm"><span>{{ name(frm) }} pays {{ name(to) }}</span><span class="strong num">{{ amt|inr }}</span></div>{% endfor %}
+          <p class="body-sm muted">Travel Setu does not move money. Pay each other however you like, then record it below.</p></div>
+        {% endif %}
+      </section>
+
+      <section class="stack" aria-labelledby="hist-title">
+        <h2 class="heading-lg" id="hist-title">History</h2>
+        {% if expenses or settlements %}
+        <div class="panel list-rows">
+          {% for e in expenses %}
+          <div class="list-row">
+            <div><div class="strong">{{ e.description }}</div>
+              <div class="body-sm muted">{{ e.spent_on|nicedate }} · paid by {{ name(e.paid_by) }} · split between {{ e.shares|map(attribute='user_id')|map('string')|list|length }}: {% for s in e.shares %}{{ name(s.user_id) }} {{ s.share_paise|inr }}{{ ', ' if not loop.last }}{% endfor %}</div></div>
+            <div class="row"><span class="strong num">{{ e.amount_paise|inr }}</span>
+              {% if e.created_by == current_user.id or member.role == 'owner' %}{{ ui.confirm_form(url_for('trips.delete_expense', trip_id=trip.id, expense_id=e.id), 'Delete', 'Delete “' ~ e.description ~ '”?', 'Balances will be recalculated without it.', 'btn btn-ghost btn-sm') }}{% endif %}</div>
+          </div>
+          {% endfor %}
+          {% for s in settlements %}
+          <div class="list-row"><div><div class="strong">Repayment recorded</div><div class="body-sm muted">{{ s.created_at|nicedate }} · {{ name(s.from_user) }} paid {{ name(s.to_user) }}{% if s.note %} · {{ s.note }}{% endif %}</div></div><span class="strong num">{{ s.amount_paise|inr }}</span></div>
+          {% endfor %}
+        </div>
+        {% else %}<div class="panel">{{ ui.empty('receipt', 'No shared expenses yet', 'Record what someone paid for the group, and Travel Setu works out who owes whom.') }}</div>{% endif %}
+      </section>
+    </div>
+
+    <aside class="stack sticky">
+      <form method="post" class="panel stack" aria-labelledby="add-exp">
+        {{ ui.csrf() }}
+        <h2 class="panel-title" id="add-exp">{{ ui.icon('plus', 'icon-sm') }} Add an expense</h2>
+        {{ ui.field('description', 'What for', '', 'text', True, attrs='maxlength="150" placeholder="Dinner at the beach shack"') }}
+        <div class="form-grid">
+          {{ ui.field('amount', 'Amount, ₹', '', 'text', True, attrs='inputmode="decimal"') }}
+          {{ ui.field('spent_on', 'Date', today.isoformat(), 'date', True) }}
+        </div>
+        <div class="field"><label for="f-paid">Paid by</label><select class="select" id="f-paid" name="paid_by">{% for m in members %}<option value="{{ m.user_id }}" {% if m.user_id == current_user.id %}selected{% endif %}>{{ name(m.user_id) }}</option>{% endfor %}</select></div>
+        <fieldset class="field"><legend class="label">Split equally between</legend>
+          <div class="stack-sm">{% for m in members %}<label class="check"><input type="checkbox" name="participants" value="{{ m.user_id }}" checked> {{ name(m.user_id) }}</label>{% endfor %}</div></fieldset>
+        <p class="body-sm muted">Currency: Indian rupees (INR).</p>
+        <button class="btn btn-dark" type="submit">Add expense</button>
+      </form>
+      {% if members|length > 1 %}
+      <form method="post" action="{{ url_for('trips.settle', trip_id=trip.id) }}" class="panel stack">
+        {{ ui.csrf() }}
+        <h2 class="panel-title">{{ ui.icon('scale', 'icon-sm') }} Record a repayment</h2>
+        <div class="form-grid">
+          <div class="field"><label for="s-from">From</label><select class="select" id="s-from" name="from_user">{% for m in members %}<option value="{{ m.user_id }}" {% if m.user_id == current_user.id %}selected{% endif %}>{{ name(m.user_id) }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="s-to">To</label><select class="select" id="s-to" name="to_user">{% for m in members if m.user_id != current_user.id %}<option value="{{ m.user_id }}">{{ name(m.user_id) }}</option>{% endfor %}<option value="{{ current_user.id }}">You</option></select></div>
+        </div>
+        {{ ui.field('amount', 'Amount, ₹', '', 'text', True, attrs='inputmode="decimal" id="s-amt"') }}
+        {{ ui.field('note', 'Note', '', 'text', False, attrs='maxlength="150" placeholder="UPI transfer"') }}
+        <p class="body-sm muted">Only record money that has actually been paid. You must be one of the two people.</p>
+        <button class="btn btn-secondary" type="submit">Record repayment</button>
+      </form>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

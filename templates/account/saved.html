@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Saved{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><span class="eyebrow">Your account</span><h1 class="display-lg">Saved</h1></header>
+  <div class="stack-lg" style="padding-bottom:64px">
+    <section class="stack"><h2 class="heading-lg">Destinations</h2>
+      {% if favorites %}<div class="grid-4">{% for f, d in favorites %}{{ ui.dest_tile(d, 'Saved ' ~ f.created_at|shortdate) }}{% endfor %}</div>
+      {% else %}<div class="panel">{{ ui.empty('bookmark', 'No saved destinations yet', 'Use Save on any destination page to keep it here.', url_for('main.destinations'), 'Browse destinations') }}</div>{% endif %}
+    </section>
+    <section class="stack"><h2 class="heading-lg">Places</h2>
+      {% if saved_places %}
+      <div class="panel list-rows">{% for s in saved_places %}
+        <div class="list-row"><div class="row">{{ ui.place_icon(s.place.category) }}<div><div class="strong">{{ s.place.name }}</div><div class="body-sm muted">{{ s.place.area }}, {{ s.place.destination.name }}</div></div></div>
+          <form method="post" action="{{ url_for('account.toggle_place', place_id=s.place_id) }}">{{ ui.csrf() }}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-ghost btn-sm" type="submit">Remove</button></form></div>
+      {% endfor %}</div>
+      {% else %}<div class="panel">{{ ui.empty('map-pin', 'No saved places yet', 'Save places from search results to add them to a trip later.', url_for('places.search'), 'Search places') }}</div>{% endif %}
+    </section>
+    <section class="stack"><h2 class="heading-lg">Trips</h2>
+      {% if trips %}<div class="panel list-rows">{% for t in trips %}<div class="list-row"><div><div class="strong">{{ t.title }}</div><div class="body-sm muted">{{ t.start_date|shortdate }} – {{ t.end_date|nicedate }}</div></div><a class="btn btn-secondary btn-sm" href="{{ url_for('trips.detail', trip_id=t.id) }}">Open</a></div>{% endfor %}</div>
+      {% else %}<div class="panel">{{ ui.empty('route', 'No saved trips yet', 'Create a trip to start planning day by day.', url_for('trips.new'), 'Plan a trip') }}</div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

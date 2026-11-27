@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Package bookings{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head"><span class="eyebrow">Operator</span><h1 class="display-lg">Bookings on your packages</h1></header>
+  {% if bookings %}
+  <div class="table-wrap" style="margin-bottom:64px"><table class="table table-stack">
+    <thead><tr><th>Booking</th><th>Traveller</th><th>Start</th><th>People</th><th>Status</th><th class="num">Total</th></tr></thead>
+    <tbody>{% for b in bookings %}
+      <tr><td data-label="Booking"><span class="strong">#{{ b.id }}</span> {{ b.package.title }}</td>
+        <td data-label="Traveller">{{ b.user.display_name }}{% if b.status in ('Confirmed', 'Refund requested', 'Refund processing') %}<div class="body-sm muted">{{ b.user.email }}{% if b.user.phone %} · {{ b.user.phone }}{% endif %}</div>{% endif %}</td>
+        <td data-label="Start">{{ b.travel_date|nicedate }}</td><td data-label="People">{{ b.guests }}</td>
+        <td data-label="Status">{{ ui.badge(b.status) }}</td><td class="num" data-label="Total">{{ b.total_paise|inr }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  <p class="body-sm muted">Contact details are shown once a booking is paid.</p>
+  {% else %}<div class="panel" style="margin-bottom:64px">{{ ui.empty('receipt', 'No bookings yet', 'Bookings appear here once travellers book a published package.') }}</div>{% endif %}
+</div>
+{% endblock %}

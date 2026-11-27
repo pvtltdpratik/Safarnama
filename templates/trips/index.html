@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Your trips{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="page-head">
+    <span class="eyebrow">Trips</span>
+    <div class="row-between"><h1 class="display-lg">Your trips</h1>
+      <div class="row"><a class="btn btn-secondary" href="{{ url_for('ai.new') }}">{{ ui.icon('wand-sparkles', 'icon-sm') }} Draft with AI</a>
+        <a class="btn btn-primary" href="{{ url_for('trips.new') }}">{{ ui.icon('plus', 'icon-sm') }} Create trip</a></div></div>
+  </header>
+
+  {% if invites %}
+  <section class="stack" style="margin-bottom:32px" aria-labelledby="inv-title">
+    <h2 class="heading-md" id="inv-title">Invitations</h2>
+    {% for m in invites %}
+    <div class="panel row-between"><div><div class="strong">{{ m.trip.title }}</div><div class="body-sm muted">{{ m.trip.start_date|shortdate }} – {{ m.trip.end_date|nicedate }} · invited as {{ m.role }}</div></div>
+      <a class="btn btn-dark btn-sm" href="{{ url_for('trips.invitation', token=m.invite_token) }}">Review invitation</a></div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if upcoming or past %}
+  <section class="stack" aria-labelledby="up-title">
+    <h2 class="heading-lg" id="up-title">Upcoming</h2>
+    {% if upcoming %}
+    <div class="grid-3">
+      {% for t, m in upcoming %}{% set ph = destination_photo(t.destination, 900, 675) %}
+      <article class="card is-linked">
+        <div class="media"><img src="{{ ph[0] }}" alt="" loading="lazy">{% if ph[2] == 'representative' %}<span class="photo-note">Representative photo</span>{% endif %}</div>
+        <div class="body">
+          <div class="row-between"><span class="eyebrow">{{ t.destination_name }}</span>{{ ui.badge(t.status_label, 'info' if t.status_label == 'Upcoming' else 'success') }}</div>
+          <h3><a class="stretched" href="{{ url_for('trips.detail', trip_id=t.id) }}">{{ t.title }}</a></h3>
+          <div class="meta"><span>{{ ui.icon('calendar', 'icon-sm') }} {{ t.start_date|shortdate }} – {{ t.end_date|nicedate }}</span><span>{{ ui.icon('users', 'icon-sm') }} {{ t.travellers }}</span></div>
+        </div>
+        <div class="foot"><span class="body-sm muted">{{ counts.get(t.id, 0) }} planned item{{ 's' if counts.get(t.id, 0) != 1 }}</span>{% if m.role != 'owner' %}<span class="body-sm muted">Shared · {{ m.role }}</span>{% endif %}</div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}<p class="muted">No upcoming trips.</p>{% endif %}
+  </section>
+  {% if past %}
+  <section class="stack section-tight"><h2 class="heading-lg">Past trips</h2>
+    <div class="panel list-rows">{% for t, m in past %}<div class="list-row"><div><div class="strong">{{ t.title }}</div><div class="body-sm muted">{{ t.destination_name }} · {{ t.start_date|shortdate }} – {{ t.end_date|nicedate }}</div></div><a class="btn btn-ghost btn-sm" href="{{ url_for('trips.detail', trip_id=t.id) }}">Open</a></div>{% endfor %}</div>
+  </section>
+  {% endif %}
+  {% else %}
+  <div class="panel panel-lg" style="margin-bottom:64px">
+    {% call ui.empty('route', 'No trips yet', 'Create a trip with your dates and destination, then build the itinerary one day at a time.', url_for('trips.new'), 'Create your first trip') %}
+      <a class="link-action" href="{{ url_for('ai.new') }}">Or draft one from a sentence</a>
+    {% endcall %}
+  </div>
+  {% endif %}
+  <div style="height:48px"></div>
+</div>
+{% endblock %}

@@ -1,53 +1,150 @@
+{% import "_ui.html" as ui with context %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}TravelSetu{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Travel Setu{% endblock %}{% if self.title() != 'Travel Setu' %} · Travel Setu{% endif %}</title>
+  <meta name="description" content="{% block description %}Discover places in India, plan a day-by-day trip with the people you travel with, and keep bookings and documents in one place.{% endblock %}">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  {% block head %}{% endblock %}
 </head>
 <body>
-<nav class="navbar">
-    <div class="container nav-container">
-        <a href="{{ url_for('index') }}" class="logo">🌍 TravelSetu</a>
-        <button class="mobile-toggle" type="button" aria-label="Toggle navigation" onclick="document.getElementById('navMenu').classList.toggle('active')">
-            <i class="fas fa-bars"></i>
-        </button>
-        <ul class="nav-menu" id="navMenu">
-            <li><a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Home</a></li>
-            <li><a href="{{ url_for('destinations') }}"><i class="fas fa-map-marker-alt"></i> Destinations</a></li>
-            <li><a href="{{ url_for('flights') }}"><i class="fas fa-plane"></i> Flights</a></li>
-            <li><a href="{{ url_for('search') }}"><i class="fas fa-search"></i> Search</a></li>
-            <li><a href="{{ url_for('services') }}"><i class="fas fa-bed"></i> Hotels & Transport</a></li>
-            {% if current_user.is_authenticated %}
-                <li><a href="{{ url_for('favorites') }}"><i class="fas fa-heart"></i> Favorites ({{ favorites_count }})</a></li>
-                <li><a href="{{ url_for('my_bookings') }}"><i class="fas fa-ticket-alt"></i> My Bookings ({{ bookings_count }})</a></li>
-                <li><a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">Logout</a></li>
-            {% else %}
-                <li><a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm">Login</a></li>
-                <li><a href="{{ url_for('register') }}" class="btn btn-gold btn-sm">Register</a></li>
-            {% endif %}
-        </ul>
+<a class="skip-link" href="#main">Skip to content</a>
+{% set ep = request.endpoint or '' %}
+<header class="site-header" id="siteHeader">
+  <div class="container bar">
+    <a class="wordmark" href="{{ url_for('main.index') }}">Travel <span>Setu</span></a>
+    <nav aria-label="Main">
+      <ul class="nav-links" id="navLinks">
+        {% if current_user.is_authenticated %}
+        <li><a href="{{ url_for('trips.index') }}" {% if ep.startswith('trips.') or ep.startswith('ai.') %}aria-current="page"{% endif %}>Trips</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('main.destinations') }}" {% if ep in ('main.destinations', 'main.destination_detail') %}aria-current="page"{% endif %}>Destinations</a></li>
+        <li><a href="{{ url_for('places.search') }}" {% if ep.startswith('places.') %}aria-current="page"{% endif %}>Places</a></li>
+        <li><a href="{{ url_for('stays.index') }}" {% if ep.startswith('stays.') %}aria-current="page"{% endif %}>Stays</a></li>
+        <li><a href="{{ url_for('main.packages') }}" {% if ep in ('main.packages', 'main.package_detail') %}aria-current="page"{% endif %}>Packages</a></li>
+        <li><a href="{{ url_for('transport.flights') }}" {% if ep.startswith('transport.') %}aria-current="page"{% endif %}>Flights</a></li>
+      </ul>
+    </nav>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      {% if current_user.is_authenticated %}
+        <a class="btn btn-primary btn-sm hide-sm" href="{{ url_for('trips.new') }}">{{ ui.icon('plus', 'icon-sm') }}<span class="btn-label">Plan a trip</span></a>
+        <details class="account-menu">
+          <summary aria-label="Account menu for {{ current_user.display_name }}">
+            <span class="avatar">{{ current_user.initials }}</span>
+            {% if unread_notifications %}<span class="count-dot" aria-label="{{ unread_notifications }} unread notifications">{{ unread_notifications }}</span>{% endif %}
+            {{ ui.icon('chevron-down', 'icon-sm') }}
+          </summary>
+          <div class="menu" role="menu">
+            <div class="menu-label"><div class="strong">{{ current_user.display_name }}</div><div class="body-sm muted">{{ current_user.email }}</div></div>
+            <hr>
+            <a href="{{ url_for('trips.index') }}">{{ ui.icon('route', 'icon-sm') }} Your trips</a>
+            <a href="{{ url_for('bookings.index') }}">{{ ui.icon('receipt', 'icon-sm') }} Bookings</a>
+            <a href="{{ url_for('account.saved') }}">{{ ui.icon('bookmark', 'icon-sm') }} Saved</a>
+            <a href="{{ url_for('account.notifications') }}">{{ ui.icon('bell', 'icon-sm') }} Notifications{% if unread_notifications %} <span class="count-dot">{{ unread_notifications }}</span>{% endif %}</a>
+            <a href="{{ url_for('account.profile') }}">{{ ui.icon('user', 'icon-sm') }} Profile</a>
+            {% if current_user.is_vendor %}<hr><a href="{{ url_for('vendor.dashboard') }}">{{ ui.icon('store', 'icon-sm') }} Operator dashboard</a>{% endif %}
+            {% if current_user.is_admin %}<hr><a href="{{ url_for('admin.dashboard') }}">{{ ui.icon('layout-dashboard', 'icon-sm') }} Administration</a>{% endif %}
+            <hr>
+            <form method="post" action="{{ url_for('auth.logout') }}">{{ ui.csrf() }}<button type="submit">{{ ui.icon('log-out', 'icon-sm') }} Sign out</button></form>
+          </div>
+        </details>
+      {% else %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">Sign in</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Create account</a>
+      {% endif %}
+      <button class="btn btn-secondary btn-icon nav-toggle" type="button" aria-controls="navLinks" aria-expanded="false" data-nav-toggle>
+        {{ ui.icon('menu') }}<span class="sr-only">Menu</span>
+      </button>
     </div>
+  </div>
+</header>
+
+{% if current_user.is_authenticated and current_user.is_admin and ep.startswith('admin.') %}
+<nav class="role-bar" aria-label="Administration">
+  <div class="container">
+    <span class="label">Administration</span>
+    <a href="{{ url_for('admin.dashboard') }}" {% if ep == 'admin.dashboard' %}aria-current="page"{% endif %}>Analytics</a>
+    <a href="{{ url_for('admin.users') }}" {% if ep == 'admin.users' %}aria-current="page"{% endif %}>Users &amp; operators</a>
+    <a href="{{ url_for('admin.packages') }}" {% if ep == 'admin.packages' %}aria-current="page"{% endif %}>Package review</a>
+    <a href="{{ url_for('admin.bookings') }}" {% if ep == 'admin.bookings' %}aria-current="page"{% endif %}>Bookings &amp; refunds</a>
+    <a href="{{ url_for('admin.destinations') }}" {% if ep == 'admin.destinations' %}aria-current="page"{% endif %}>Destinations</a>
+    <a href="{{ url_for('admin.reviews') }}" {% if ep == 'admin.reviews' %}aria-current="page"{% endif %}>Reviews</a>
+  </div>
 </nav>
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}<div class="container flash-container">{% for category, message in messages %}<div class="flash flash-{{ category }}"><span>{{ message }}</span><button type="button" aria-label="Dismiss message" onclick="this.parentElement.remove()">&times;</button></div>{% endfor %}</div>{% endif %}
-{% endwith %}
-<main class="main-content">{% block content %}{% endblock %}</main>
-<footer class="footer">
-    <div class="container footer-container">
-        <div class="footer-section"><h3>🌍 TravelSetu</h3><p>Discover better journeys with smart travel planning.</p></div>
-        <div class="footer-section"><h4>Explore</h4><ul><li><a href="{{ url_for('destinations') }}">Destinations</a></li><li><a href="{{ url_for('services') }}">Hotels & Transport</a></li><li><a href="{{ url_for('search') }}">Search</a></li></ul></div>
-        <div class="footer-section"><h4>Account</h4><ul><li><a href="{{ url_for('login') }}">Login</a></li><li><a href="{{ url_for('register') }}">Register</a></li></ul></div>
-        <div class="footer-section"><h4>Contact</h4><p>📧 support@travelsetu.com</p></div>
+{% elif current_user.is_authenticated and current_user.is_vendor and ep.startswith('vendor.') %}
+<nav class="role-bar" aria-label="Operator">
+  <div class="container">
+    <span class="label">Operator</span>
+    <a href="{{ url_for('vendor.dashboard') }}" {% if ep == 'vendor.dashboard' %}aria-current="page"{% endif %}>Overview</a>
+    <a href="{{ url_for('vendor.package_new') }}" {% if ep == 'vendor.package_new' %}aria-current="page"{% endif %}>New package</a>
+    <a href="{{ url_for('vendor.bookings') }}" {% if ep == 'vendor.bookings' %}aria-current="page"{% endif %}>Bookings</a>
+  </div>
+</nav>
+{% endif %}
+
+<main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer on-dark">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="stack">
+        <span class="wordmark">Travel <span>Setu</span></span>
+        <p style="max-width:34ch">Discover places, plan each day with the people you travel with, and keep bookings and documents together.</p>
+      </div>
+      <div><h4>Plan</h4><ul>
+        <li><a href="{{ url_for('trips.new') }}">Plan a trip</a></li>
+        <li><a href="{{ url_for('ai.new') }}">Draft an itinerary</a></li>
+        <li><a href="{{ url_for('places.search') }}">Search places</a></li>
+      </ul></div>
+      <div><h4>Book</h4><ul>
+        <li><a href="{{ url_for('stays.index') }}">Stays</a></li>
+        <li><a href="{{ url_for('main.packages') }}">Packages</a></li>
+        <li><a href="{{ url_for('transport.flights') }}">Flights</a></li>
+      </ul></div>
+      <div><h4>Travel Setu</h4><ul>
+        <li><a href="{{ url_for('main.destinations') }}">Destinations</a></li>
+        <li><a href="{{ url_for('vendor.apply') }}">For tour operators</a></li>
+        <li><a href="{{ url_for('main.policies') }}">Cancellation &amp; refunds</a></li>
+      </ul></div>
     </div>
-    <div class="footer-bottom"><p>&copy; {{ current_year }} TravelSetu. All rights reserved.</p></div>
+    <div class="footer-base">
+      <span>&copy; {{ current_year }} Travel Setu</span>
+      {% if is_sample_env %}<span>Development build: listings marked “Sample data” are not real inventory.</span>{% endif %}
+    </div>
+  </div>
 </footer>
-<script>
-    setTimeout(() => document.querySelectorAll('.flash').forEach(el => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }), 4000);
-</script>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+<div class="toasts" role="status" aria-live="polite" id="toasts">
+  {% for category, message in messages %}
+  <div class="toast toast-{{ category }}">
+    {{ ui.icon({'danger': 'triangle-alert', 'warning': 'triangle-alert', 'info': 'info'}.get(category, 'circle-check')) }}
+    <span>{{ message }}</span>
+    <button type="button" aria-label="Dismiss" data-dismiss>{{ ui.icon('x', 'icon-sm') }}</button>
+  </div>
+  {% endfor %}
+</div>
+{% endwith %}
+
+<dialog class="sheet" id="confirmDialog" aria-labelledby="confirmTitle">
+  <form method="dialog" class="sheet-body">
+    <h2 class="heading-md" id="confirmTitle">Are you sure?</h2>
+    <p class="muted" id="confirmMessage"></p>
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" value="cancel">Keep it</button>
+      <button class="btn btn-dark" value="confirm" id="confirmOk">Confirm</button>
+    </div>
+  </form>
+</dialog>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

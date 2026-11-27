@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Edit {{ item.title }}{% endblock %}
+{% block content %}
+<div class="container container-narrow section-tight">
+  <nav class="body-sm muted"><a href="{{ url_for('trips.detail', trip_id=trip.id, _anchor='item-' ~ item.id) }}">{{ ui.icon('arrow-left', 'icon-sm') }} Back to {{ trip.title }}</a></nav>
+  <h1 class="heading-xl" style="margin:12px 0 24px">Edit “{{ item.title }}”</h1>
+  {% if item.is_ai_suggestion %}<div class="alert alert-info" style="margin-bottom:16px">{{ ui.icon('wand-sparkles') }}<span>This item was suggested by the AI planner. Its cost is an estimate, and times are a suggestion. Once you save it, the “AI suggestion” label is removed.</span></div>{% endif %}
+  <form method="post" class="panel panel-lg stack" novalidate>
+    {{ ui.csrf() }}
+    <div class="form-grid">
+      <div class="field"><label for="f-day">Day</label>
+        <select class="select" id="f-day" name="day_index">{% for i in range(trip.day_count) %}<option value="{{ i }}" {% if i == item.day_index %}selected{% endif %}>Day {{ i + 1 }} · {{ trip.day_date(i).strftime('%a %d %b') }}</option>{% endfor %}</select>
+        {% if errors.day_index %}<span class="error-text">{{ errors.day_index }}</span>{% endif %}</div>
+      {% if places %}<div class="field"><label for="f-place">Place</label>
+        <select class="select" id="f-place" name="place_id"><option value="">Not a listed place</option>{% for p in places %}<option value="{{ p.id }}" {% if p.id == item.place_id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>{% endif %}
+      <div class="span-2">{{ ui.field('title', 'What', request.form.get('title', item.title), 'text', True, None, errors.get('title'), 'maxlength="150"') }}</div>
+      {{ ui.field('start_time', 'Time', request.form.get('start_time', item.start_time), 'time', False, None, errors.get('start_time')) }}
+      {{ ui.field('est_cost', 'Cost, ₹', request.form.get('est_cost', (item.est_cost_paise / 100)|round|int if item.est_cost_paise else ''), 'text', False, None, errors.get('est_cost'), 'inputmode="decimal"') }}
+      <div class="field span-2"><label for="f-notes">Notes <span class="muted">(optional)</span></label><textarea class="textarea" id="f-notes" name="notes">{{ request.form.get('notes', item.notes or '') }}</textarea></div>
+    </div>
+    <label class="check"><input type="checkbox" name="cost_status" value="confirmed" {% if item.cost_status == 'confirmed' %}checked{% endif %}> The cost is a confirmed price</label>
+    <div class="row"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-ghost" href="{{ url_for('trips.detail', trip_id=trip.id) }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

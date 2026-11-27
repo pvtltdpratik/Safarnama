@@ -1,8 +1,10 @@
 .env
 __pycache__/
 *.pyc
-instance/
-flight_cache.db
 .venv/
-*.db
 .vscode/
+.pytest_cache/
+# Local data, uploads and secrets (database, private documents, review photos, dev secret key)
+instance/
+*.db
+flight_cache.db
