@@ -1,4 +1,4 @@
-/* Travel Setu front-end behaviour. Every feature here enhances a page that already works without JavaScript. */
+/* Safarnama front-end behaviour. Every feature here enhances a page that already works without JavaScript. */
 (function () {
   'use strict';
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';

@@ -59,7 +59,7 @@ DRAFT_SCHEMA = {
     'additionalProperties': False,
 }
 
-SYSTEM_PROMPT = """You plan realistic day-by-day travel itineraries in India for Travel Setu, a trip-planning product.
+SYSTEM_PROMPT = """You plan realistic day-by-day travel itineraries in India for Safarnama, a trip-planning product.
 
 Write a draft the traveller will edit, not a final plan:
 - Keep each day achievable for the stated pace and group; group nearby places together and leave time for meals and travel between places.

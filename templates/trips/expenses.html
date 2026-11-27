@@ -22,7 +22,7 @@
         {% if transfers %}
         <div class="panel panel-soft stack-sm"><h3 class="panel-title">To settle up</h3>
           {% for frm, to, amt in transfers %}<div class="row-between body-sm"><span>{{ name(frm) }} pays {{ name(to) }}</span><span class="strong num">{{ amt|inr }}</span></div>{% endfor %}
-          <p class="body-sm muted">Travel Setu does not move money. Pay each other however you like, then record it below.</p></div>
+          <p class="body-sm muted">Safarnama does not move money. Pay each other however you like, then record it below.</p></div>
         {% endif %}
       </section>
 
@@ -42,7 +42,7 @@
           <div class="list-row"><div><div class="strong">Repayment recorded</div><div class="body-sm muted">{{ s.created_at|nicedate }} · {{ name(s.from_user) }} paid {{ name(s.to_user) }}{% if s.note %} · {{ s.note }}{% endif %}</div></div><span class="strong num">{{ s.amount_paise|inr }}</span></div>
           {% endfor %}
         </div>
-        {% else %}<div class="panel">{{ ui.empty('receipt', 'No shared expenses yet', 'Record what someone paid for the group, and Travel Setu works out who owes whom.') }}</div>{% endif %}
+        {% else %}<div class="panel">{{ ui.empty('receipt', 'No shared expenses yet', 'Record what someone paid for the group, and Safarnama works out who owes whom.') }}</div>{% endif %}
       </section>
     </div>
 

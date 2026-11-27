@@ -1,4 +1,4 @@
-"""Travel Setu entry point.
+"""Safarnama entry point.
 
     python app.py                      # development server on http://127.0.0.1:6001
     flask --app app init-db            # create / upgrade tables (and load sample data in development)
@@ -17,5 +17,5 @@ app = create_app()
 if __name__ == '__main__':
     import os
     port = int(os.getenv('PORT', '6001'))
-    print(f'Travel Setu running on http://127.0.0.1:{port}')
+    print(f'Safarnama running on http://127.0.0.1:{port}')
     app.run(debug=app.config['ENV_NAME'] == 'development', port=port, use_reloader=False)

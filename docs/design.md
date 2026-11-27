@@ -1,8 +1,8 @@
-# Travel Setu — Product UI & Visual Design System
+# Safarnama — Product UI & Visual Design System
 
 > **Design direction:** Premium editorial travel planning — natural, cinematic, quietly confident, and practical.
 >
-> **Product principle:** Travel Setu should feel like a thoughtful travel magazine combined with a dependable trip-planning workspace. It must not look like a generic AI-generated travel dashboard.
+> **Product principle:** Safarnama should feel like a thoughtful travel magazine combined with a dependable trip-planning workspace. It must not look like a generic AI-generated travel dashboard.
 
 ---
 
@@ -10,7 +10,7 @@
 
 ### Positioning
 
-Travel Setu helps people discover places, plan trips, coordinate with companions, manage bookings, and keep travel documents organised. The interface should make travel feel inspiring while keeping the practical details easy to understand.
+Safarnama helps people discover places, plan trips, coordinate with companions, manage bookings, and keep travel documents organised. The interface should make travel feel inspiring while keeping the practical details easy to understand.
 
 ### Experience qualities
 
@@ -216,7 +216,7 @@ Do not give every surface a large radius. Avoid nested rounded cards wherever po
 
 ## 5. Photography and image direction
 
-Photography is a primary part of Travel Setu's identity. Let real places create the emotion; let the UI organise the information.
+Photography is a primary part of Safarnama's identity. Let real places create the emotion; let the UI organise the information.
 
 ### Image style
 
@@ -259,7 +259,7 @@ Photography is a primary part of Travel Setu's identity. Let real places create 
 
 ### Public / discovery shell
 
-- A clean top navigation with Travel Setu wordmark, primary discovery links, and account actions.
+- A clean top navigation with Safarnama wordmark, primary discovery links, and account actions.
 - On desktop, keep the navigation calm and compact. Avoid oversized floating nav pills.
 - On mobile, use a clear menu or bottom navigation only if it suits the current app architecture and task frequency.
 - Keep one primary action visually dominant.
@@ -465,7 +465,7 @@ Motion should feel calm and purposeful.
 
 ## 13. Content and microcopy
 
-Use direct, warm, useful language. Travel Setu can be friendly without being childish.
+Use direct, warm, useful language. Safarnama can be friendly without being childish.
 
 **Prefer:**
 - `Plan a trip`
@@ -491,7 +491,7 @@ Always distinguish actual, estimated, and unavailable information.
 
 Before considering a screen complete, verify:
 
-- [ ] The screen uses the Travel Setu palette and typography consistently.
+- [ ] The screen uses the Safarnama palette and typography consistently.
 - [ ] The hierarchy is obvious within a few seconds.
 - [ ] Photography is relevant, high quality, and consistently cropped.
 - [ ] No emoji, cartoon illustration, or decorative AI-style graphic has slipped into the UI.
@@ -518,4 +518,4 @@ This file defines the visual and interaction direction; it does not prescribe a 
 6. Do not replace working application behaviour with static mockups during a visual redesign.
 7. If a feature depends on an unavailable provider, build a clear integration boundary and honest unavailable/configuration state rather than pretending it works.
 
-**North star:** Travel Setu should look like a premium travel publication that has been turned into a genuinely useful trip-planning product—not a colourful template or a collection of AI-generated cards.
+**North star:** Safarnama should look like a premium travel publication that has been turned into a genuinely useful trip-planning product—not a colourful template or a collection of AI-generated cards.

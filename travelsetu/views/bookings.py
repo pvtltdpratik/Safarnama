@@ -106,9 +106,9 @@ def invoice(booking_id):
     from reportlab.pdfgen import canvas
     out = io.BytesIO()
     pdf = canvas.Canvas(out, pagesize=A4)
-    pdf.setTitle(f'Travel Setu invoice {booking.id}')
+    pdf.setTitle(f'Safarnama invoice {booking.id}')
     pdf.setFont('Helvetica-Bold', 18)
-    pdf.drawString(60, 790, 'Travel Setu')
+    pdf.drawString(60, 790, 'Safarnama')
     pdf.setFont('Helvetica', 11)
     rs = lambda p: format_inr(p, show_paise=True).replace('₹', 'Rs ')
     lines = [f'Invoice for booking #{booking.id}', f'Customer: {current_user.display_name} ({current_user.email})',
@@ -124,7 +124,7 @@ def invoice(booking_id):
         y -= 22
     pdf.save()
     out.seek(0)
-    return send_file(out, as_attachment=True, download_name=f'travel-setu-invoice-{booking.id}.pdf', mimetype='application/pdf')
+    return send_file(out, as_attachment=True, download_name=f'safarnama-invoice-{booking.id}.pdf', mimetype='application/pdf')
 
 
 @bp.route('/packages/<int:package_id>/book', methods=['POST'])

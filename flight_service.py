@@ -1,5 +1,5 @@
 """
-flight_service.py  -  the ONLY file in Travel Setu that talks to flight APIs.
+flight_service.py  -  the ONLY file in Safarnama that talks to flight APIs.
 
 Your routes/templates call:   search_flights("PNQ", "DEL", "2026-10-20")
 and always get a list of dicts in the SAME format, whichever provider is active.

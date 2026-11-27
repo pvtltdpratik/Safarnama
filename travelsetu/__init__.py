@@ -1,4 +1,4 @@
-"""Travel Setu application factory."""
+"""Safarnama application factory."""
 import os
 import secrets
 from datetime import date, datetime

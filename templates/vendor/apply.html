@@ -3,7 +3,7 @@
 {% block title %}For tour operators{% endblock %}
 {% block content %}
 <div class="container container-narrow section-tight stack-lg">
-  <header class="stack"><span class="eyebrow">For tour operators</span><h1 class="display-lg">List your packages on Travel Setu</h1>
+  <header class="stack"><span class="eyebrow">For tour operators</span><h1 class="display-lg">List your packages on Safarnama</h1>
     <p class="body-lg muted">Create packages with a day-by-day itinerary, pricing and a cancellation policy. Each package is reviewed before travellers can see it, and you manage the bookings it receives.</p></header>
   {% if not current_user.is_authenticated %}
     <div class="row"><a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create an operator account</a><a class="btn btn-secondary" href="{{ url_for('auth.login', next=request.path) }}">Sign in</a></div>

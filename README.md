@@ -1,4 +1,4 @@
-# Travel Setu
+# Safarnama
 
 Discover places in India, plan a trip day by day with the people you travel with, and keep stays, bookings, expenses and documents together.
 
