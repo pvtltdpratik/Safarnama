@@ -49,7 +49,7 @@ python scripts/build_icons.py PATH    # rebuild static/icons.svg from lucide-sta
 
 ## Data and schema
 
-Money added in this version is stored as integer paise. Schema changes follow the project's original approach in [`travelsetu/schema.py`](travelsetu/schema.py): create missing tables, add missing columns, then run numbered data migrations once (recorded in `schema_migrations`). An existing database from the earlier version upgrades in place (tested). New tables: trips, trip_members, itinerary_items, proposals, votes, expenses, expense_shares, settlements, packing_items, trip_documents, itinerary_drafts, places, saved_places, stays, room_options, packages, payment_events, review_photos, notifications.
+Money added in this version is stored as integer paise. Schema changes follow the project's original approach in [`safarnama/schema.py`](safarnama/schema.py): create missing tables, add missing columns, then run numbered data migrations once (recorded in `schema_migrations`). An existing database from the earlier version upgrades in place (tested). New tables: trips, trip_members, itinerary_items, proposals, votes, expenses, expense_shares, settlements, packing_items, trip_documents, itinerary_drafts, places, saved_places, stays, room_options, packages, payment_events, review_photos, notifications.
 
 ## Security notes
 
@@ -59,7 +59,7 @@ CSRF tokens on every form and AJAX request; role and trip-membership checks on e
 
 ```
 app.py                     entry point
-travelsetu/                application package (config, models, schema, security, services/, views/)
+safarnama/                application package (config, models, schema, security, services/, views/)
 templates/                 Jinja templates (_ui.html holds shared UI macros)
 static/css/app.css         design tokens and components
 static/icons.svg           Lucide icon sprite (ISC licence)

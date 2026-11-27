@@ -1,8 +1,8 @@
 """Every page renders for the right people, and nothing on it is broken."""
 import re
 
-from travelsetu.extensions import db
-from travelsetu.models import Destination, ItineraryItem, Package, Stay
+from safarnama.extensions import db
+from safarnama.models import Destination, ItineraryItem, Package, Stay
 
 from .conftest import login, make_trip, make_user
 

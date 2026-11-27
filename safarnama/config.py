@@ -11,9 +11,9 @@ def _bool(name, default=False):
 
 
 class Config:
-    ENV_NAME = os.getenv('APP_ENV', 'development').lower()
+    ENV_NAME = (os.getenv('APP_ENV') or 'development').lower()
     SECRET_KEY = os.getenv('SECRET_KEY') or None
-    SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', 'sqlite:///travelsetu.db')
+    SQLALCHEMY_DATABASE_URI = (os.getenv('DATABASE_URL') or 'sqlite:///travelsetu.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = 12 * 1024 * 1024  # largest request body (document uploads)
 
@@ -23,7 +23,7 @@ class Config:
     REMEMBER_COOKIE_DURATION = 60 * 60 * 24 * 14
 
     # Mail (one-time sign-in codes, trip invitations, booking emails)
-    MAIL_SERVER = os.getenv('MAIL_SERVER', 'smtp.gmail.com')
+    MAIL_SERVER = (os.getenv('MAIL_SERVER') or 'smtp.gmail.com')
     MAIL_PORT = int(os.getenv('MAIL_PORT', '587') or 587)
     MAIL_USE_TLS = _bool('MAIL_USE_TLS', True)
     MAIL_USE_SSL = _bool('MAIL_USE_SSL', False)
@@ -42,7 +42,7 @@ class Config:
 
     # AI itinerary drafts (Anthropic Messages API). No key = the AI planner shows as unavailable.
     ANTHROPIC_API_KEY = os.getenv('ANTHROPIC_API_KEY')
-    AI_MODEL = os.getenv('AI_MODEL', 'claude-opus-5-5')
+    AI_MODEL = (os.getenv('AI_MODEL') or 'claude-opus-5-5')
     AI_DAILY_LIMIT = int(os.getenv('AI_DAILY_LIMIT', '20') or 20)
 
     # Weather (Open-Meteo, no key needed). Set WEATHER_ENABLED=false to switch it off.

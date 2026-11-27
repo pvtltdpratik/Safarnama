@@ -1,8 +1,8 @@
 """Itinerary creation, reorder/move persistence, date boundaries and duplicates."""
 from datetime import date, timedelta
 
-from travelsetu.extensions import db
-from travelsetu.models import ItineraryItem, Trip
+from safarnama.extensions import db
+from safarnama.models import ItineraryItem, Trip
 
 from .conftest import add_member, login, make_trip, make_user
 

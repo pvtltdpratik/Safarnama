@@ -5,9 +5,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from travelsetu.extensions import db
-from travelsetu.models import ItineraryDraft, ItineraryItem, Trip, User
-from travelsetu.services import ai as ai_service
+from safarnama.extensions import db
+from safarnama.models import ItineraryDraft, ItineraryItem, Trip, User
+from safarnama.services import ai as ai_service
 
 from .conftest import login, make_user
 
@@ -130,9 +130,9 @@ def test_upgrade_from_original_schema(tmp_path):
     """)
     c.commit()
     c.close()
-    from travelsetu import create_app
+    from safarnama import create_app
     app = create_app({'TESTING': True, 'SQLALCHEMY_DATABASE_URI': f'sqlite:///{path}', 'SECRET_KEY': 'x' * 40})
-    from travelsetu.schema import upgrade
+    from safarnama.schema import upgrade
     with app.app_context():
         upgrade()
         upgrade()  # idempotent
@@ -141,3 +141,19 @@ def test_upgrade_from_original_schema(tmp_path):
         assert db.session.execute(db.text('SELECT role FROM users')).scalar() == 'traveller'
         tables = {r[0] for r in db.session.execute(db.text("SELECT name FROM sqlite_master WHERE type='table'"))}
         assert 'bookings_old' not in tables and 'trips' in tables
+
+
+def test_blank_env_values_fall_back_to_defaults(monkeypatch):
+    """.env.example ships blank values (DATABASE_URL=); blank must mean 'use the default', not an empty setting."""
+    import importlib
+    import safarnama.config as config
+    for name in ('DATABASE_URL', 'APP_ENV', 'MAIL_SERVER', 'AI_MODEL'):
+        monkeypatch.setenv(name, '')
+    reloaded = importlib.reload(config)
+    try:
+        assert reloaded.Config.SQLALCHEMY_DATABASE_URI.startswith('sqlite:///')
+        assert reloaded.Config.ENV_NAME == 'development'
+        assert reloaded.Config.MAIL_SERVER and reloaded.Config.AI_MODEL
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)

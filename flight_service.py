@@ -33,8 +33,8 @@ from datetime import datetime, timedelta
 
 import requests
 
-PROVIDER = os.getenv("FLIGHT_PROVIDER", "demo").lower()
-CACHE_TTL_SECONDS = int(os.getenv("FLIGHT_CACHE_MINUTES", "10")) * 60  # how long data counts as "fresh"
+PROVIDER = (os.getenv("FLIGHT_PROVIDER") or "demo").lower()
+CACHE_TTL_SECONDS = int(os.getenv("FLIGHT_CACHE_MINUTES") or 10) * 60  # how long data counts as "fresh"
 CACHE_DB = os.path.join(os.path.dirname(__file__), "flight_cache.db")
 TIMEOUT = 15
 

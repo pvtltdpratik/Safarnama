@@ -6,11 +6,11 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from travelsetu import create_app  # noqa: E402
-from travelsetu.extensions import db  # noqa: E402
-from travelsetu.models import Trip, TripMember, User  # noqa: E402
-from travelsetu.schema import upgrade  # noqa: E402
-from travelsetu.seed import load_sample_data  # noqa: E402
+from safarnama import create_app  # noqa: E402
+from safarnama.extensions import db  # noqa: E402
+from safarnama.models import Trip, TripMember, User  # noqa: E402
+from safarnama.schema import upgrade  # noqa: E402
+from safarnama.seed import load_sample_data  # noqa: E402
 
 
 @pytest.fixture()

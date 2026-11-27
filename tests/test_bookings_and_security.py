@@ -7,9 +7,9 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from travelsetu.extensions import db
-from travelsetu.models import Booking, Package, PaymentEvent, Stay, TripDocument, User
-from travelsetu.services import payments as pay
+from safarnama.extensions import db
+from safarnama.models import Booking, Package, PaymentEvent, Stay, TripDocument, User
+from safarnama.services import payments as pay
 
 from .conftest import add_member, login, make_trip, make_user
 

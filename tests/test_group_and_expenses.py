@@ -1,10 +1,10 @@
 """Invitations, voting, shared expenses and balances."""
 from datetime import date
 
-from travelsetu.extensions import db
-from travelsetu.models import Expense, ItineraryItem, Proposal, Settlement, TripMember, Vote
-from travelsetu.money import format_inr, split_evenly, to_paise
-from travelsetu.services.expenses import balances, suggested_transfers
+from safarnama.extensions import db
+from safarnama.models import Expense, ItineraryItem, Proposal, Settlement, TripMember, Vote
+from safarnama.money import format_inr, split_evenly, to_paise
+from safarnama.services.expenses import balances, suggested_transfers
 
 from .conftest import add_member, login, make_trip, make_user
 

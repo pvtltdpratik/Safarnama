@@ -16,7 +16,7 @@ from ..models import Booking, FlightInventory
 
 bp = Blueprint('transport', __name__)
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-_spec = importlib.util.spec_from_file_location('travelsetu_flight_service', os.path.join(_ROOT, 'flight_service.py'))
+_spec = importlib.util.spec_from_file_location('safarnama_flight_service', os.path.join(_ROOT, 'flight_service.py'))
 flight_service = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(flight_service)
 IATA = re.compile(r'^[A-Z]{3}$')
