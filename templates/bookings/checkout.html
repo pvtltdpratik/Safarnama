@@ -7,13 +7,13 @@
     <h1 class="heading-xl">Complete payment</h1>
     <p class="muted">{{ booking.service_name }} · <span class="strong num">{{ booking.total_paise|inr }}</span></p>
     {% if mode == 'test' %}<div class="alert alert-info">{{ ui.icon('info') }}<span>Razorpay test mode. Use Razorpay's published test card or UPI details; no real money moves.</span></div>{% endif %}
-    <p class="body-sm muted">Payment is handled in Razorpay's secure window. Safarnama never sees or stores your card details. Your booking is confirmed only after Razorpay confirms the payment.</p>
+    <p class="body-sm muted">Payment is handled in Razorpay's secure window. {{ app_name }} never sees or stores your card details. Your booking is confirmed only after Razorpay confirms the payment.</p>
     <div id="pay-status" role="status" class="body-sm"></div>
     <div class="row"><button class="btn btn-primary" id="pay-btn" type="button">{{ ui.icon('credit-card', 'icon-sm') }} Open payment window</button>
       <a class="btn btn-ghost" href="{{ url_for('bookings.detail', booking_id=booking.id) }}">Back to booking</a></div>
   </div>
 </div>
-<script type="application/json" id="rzp-config">{{ {'key': key_id, 'amount': order.amount, 'currency': 'INR', 'order_id': order.id, 'name': 'Safarnama',
+<script type="application/json" id="rzp-config">{{ {'key': key_id, 'amount': order.amount, 'currency': 'INR', 'order_id': order.id, 'name': app_name,
   'description': 'Booking #' ~ booking.id, 'prefill': {'name': current_user.display_name, 'email': current_user.email},
   'callback': url_for('bookings.payment_callback', booking_id=booking.id), 'back': url_for('bookings.detail', booking_id=booking.id)}|tojson }}</script>
 {% endblock %}

@@ -12,7 +12,7 @@
           <option value="">All</option>{% for d in destinations %}<option value="{{ d.id }}" {% if d.id == dest_id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select><noscript><button class="btn btn-secondary btn-sm">Apply</button></noscript></form>
     </div>
-    <p class="muted" style="max-width:60ch">Every package is reviewed by Safarnama before it is listed. Prices are per person before taxes, and the cancellation policy is shown before you pay.</p>
+    <p class="muted" style="max-width:60ch">Every package is reviewed by {{ app_name }} before it is listed. Prices are per person before taxes, and the cancellation policy is shown before you pay.</p>
   </header>
   {% if packages %}
   <div class="grid-3" style="padding-bottom:64px">{% for p in packages %}{% include "_package_card.html" %}{% endfor %}</div>

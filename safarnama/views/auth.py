@@ -34,8 +34,8 @@ def issue_code(user, purpose):
     user.otp_expires_at = datetime.utcnow() + OTP_TTL
     user.otp_attempts = 0
     db.session.commit()
-    sent = send_mail(user.email, 'Your Safarnama code',
-                     f'Your Safarnama {purpose} code is {user.otp}.\n\nIt expires in 10 minutes. '
+    sent = send_mail(user.email, f"Your {current_app.config['APP_NAME']} code",
+                     f"Your {current_app.config['APP_NAME']} {purpose} code is {user.otp}.\n\nIt expires in 10 minutes. "
                      'If you did not ask for it, you can ignore this e-mail.')
     if not sent and current_app.config.get('SHOW_DEV_OTP'):
         session['dev_otp'] = user.otp  # development only: shown on the code page

@@ -12,6 +12,13 @@ def _bool(name, default=False):
 
 class Config:
     ENV_NAME = (os.getenv('APP_ENV') or 'development').lower()
+    # Product name shown everywhere (pages, e-mails, invoices, payment window, AI prompt).
+    APP_NAME = (os.getenv('APP_NAME') or 'Safarnama').strip()
+    # Ending of the name drawn in italic in the wordmark, e.g. APP_NAME=Safarnama + APP_NAME_ACCENT=nama -> Safar*nama*.
+    # Empty = a two-word name italicises its last word; a one-word name is drawn plain.
+    APP_NAME_ACCENT = os.getenv('APP_NAME_ACCENT') if os.getenv('APP_NAME') else (os.getenv('APP_NAME_ACCENT') or 'nama')
+    # Show "Sample data" labels and notices on development sample content. Off = sample data looks like normal data.
+    SHOW_SAMPLE_LABELS = _bool('SHOW_SAMPLE_LABELS', True)
     SECRET_KEY = os.getenv('SECRET_KEY') or None
     SQLALCHEMY_DATABASE_URI = (os.getenv('DATABASE_URL') or 'sqlite:///safarnama.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False

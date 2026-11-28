@@ -21,8 +21,8 @@ DESTINATIONS = [
             ('Anjuna Flea Market', 'market', 'Anjuna', 15.5733, 73.7400, 'A weekly market near Anjuna beach, held on Wednesdays during the tourist season.'),
         ],
         'stays': [
-            ('Casa Mandovi (sample)', 'hotel', 'Panaji', 'Wi-Fi, Breakfast, Air conditioning, Parking', 'free_48h', [('Deluxe double', 2, 420000), ('Family room', 4, 640000)]),
-            ('Palolem Palms (sample)', 'resort', 'Canacona', 'Wi-Fi, Pool, Beach access, Restaurant', 'partial', [('Garden cottage', 2, 560000), ('Sea-view villa', 4, 980000)]),
+            ('Casa Mandovi', 'hotel', 'Panaji', 'Wi-Fi, Breakfast, Air conditioning, Parking', 'free_48h', [('Deluxe double', 2, 420000), ('Family room', 4, 640000)]),
+            ('Palolem Palms', 'resort', 'Canacona', 'Wi-Fi, Pool, Beach access, Restaurant', 'partial', [('Garden cottage', 2, 560000), ('Sea-view villa', 4, 980000)]),
         ],
     },
     {
@@ -39,8 +39,8 @@ DESTINATIONS = [
             ('Johari Bazaar', 'market', 'Pink City', 26.9196, 75.8270, 'The old jewellers\' market, also known for textiles and street food.'),
         ],
         'stays': [
-            ('Haveli Gulabi (sample)', 'hotel', 'Pink City', 'Wi-Fi, Breakfast, Rooftop restaurant, Air conditioning', 'free_48h', [('Heritage room', 2, 380000), ('Suite', 3, 720000)]),
-            ('Aravalli Homestay (sample)', 'homestay', 'Amer', 'Wi-Fi, Home-cooked meals, Parking', 'non_refundable', [('Double room', 2, 240000)]),
+            ('Haveli Gulabi', 'hotel', 'Pink City', 'Wi-Fi, Breakfast, Rooftop restaurant, Air conditioning', 'free_48h', [('Heritage room', 2, 380000), ('Suite', 3, 720000)]),
+            ('Aravalli Homestay', 'homestay', 'Amer', 'Wi-Fi, Home-cooked meals, Parking', 'non_refundable', [('Double room', 2, 240000)]),
         ],
     },
     {
@@ -56,8 +56,8 @@ DESTINATIONS = [
             ('Sajjangarh (Monsoon Palace)', 'heritage', 'Bansdara hill', 24.5946, 73.6427, 'A hilltop palace with wide views over the lakes and the Aravalli range.'),
         ],
         'stays': [
-            ('Pichola Ghat House (sample)', 'hotel', 'Gangaur Ghat', 'Wi-Fi, Lake view, Breakfast', 'free_48h', [('Lake-view double', 2, 460000)]),
-            ('Aravali Retreat (sample)', 'villa', 'Badi', 'Pool, Kitchen, Wi-Fi, Parking', 'partial', [('Three-bedroom villa', 6, 1450000)]),
+            ('Pichola Ghat House', 'hotel', 'Gangaur Ghat', 'Wi-Fi, Lake view, Breakfast', 'free_48h', [('Lake-view double', 2, 460000)]),
+            ('Aravali Retreat', 'villa', 'Badi', 'Pool, Kitchen, Wi-Fi, Parking', 'partial', [('Three-bedroom villa', 6, 1450000)]),
         ],
     },
     {
@@ -73,7 +73,7 @@ DESTINATIONS = [
             ('Rohtang Pass', 'nature', 'Rohtang', 32.3716, 77.2466, 'A high mountain pass on the Manali–Leh road. Visits need a permit and the pass closes in winter.'),
         ],
         'stays': [
-            ('Cedar Ridge Lodge (sample)', 'hotel', 'Log Huts area', 'Wi-Fi, Heating, Mountain view, Restaurant', 'free_48h', [('Standard double', 2, 300000), ('Family suite', 4, 560000)]),
+            ('Cedar Ridge Lodge', 'hotel', 'Log Huts area', 'Wi-Fi, Heating, Mountain view, Restaurant', 'free_48h', [('Standard double', 2, 300000), ('Family suite', 4, 560000)]),
         ],
     },
     {
@@ -89,7 +89,7 @@ DESTINATIONS = [
             ('Pangong Tso', 'nature', 'Changthang', 33.7595, 78.6674, 'A long high-altitude lake that changes colour through the day. Inner Line Permit required.'),
         ],
         'stays': [
-            ('Stok View Guesthouse (sample)', 'homestay', 'Changspa', 'Wi-Fi, Breakfast, Heating', 'non_refundable', [('Double room', 2, 260000)]),
+            ('Stok View Guesthouse', 'homestay', 'Changspa', 'Wi-Fi, Breakfast, Heating', 'non_refundable', [('Double room', 2, 260000)]),
         ],
     },
     {
@@ -105,7 +105,7 @@ DESTINATIONS = [
             ('Marine Drive', 'activity', 'Ernakulam', 9.9796, 76.2753, 'A waterfront promenade facing the backwaters.'),
         ],
         'stays': [
-            ('Fort House Kochi (sample)', 'hotel', 'Fort Kochi', 'Wi-Fi, Breakfast, Air conditioning, Garden', 'free_48h', [('Heritage double', 2, 350000)]),
+            ('Fort House Kochi', 'hotel', 'Fort Kochi', 'Wi-Fi, Breakfast, Air conditioning, Garden', 'free_48h', [('Heritage double', 2, 350000)]),
         ],
     },
 ]
@@ -138,7 +138,7 @@ def load_sample_data():
             for name, ptype, area, facilities, policy, rooms in d['stays']:
                 stay = Stay(destination_id=dest.id, name=name, property_type=ptype, area=area, facilities=facilities,
                             cancellation_policy=policy, is_sample=True,
-                            description=f'Development sample listing in {area}, {d["name"]}. Not real inventory.')
+                            description=f'A {ptype} in {area}, {d["name"]}.')
                 stay.rooms = [RoomOption(name=r[0], capacity=r[1], price_paise=r[2]) for r in rooms]
                 db.session.add(stay)
 

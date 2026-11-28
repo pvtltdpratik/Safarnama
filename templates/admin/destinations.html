@@ -9,7 +9,7 @@
     <div class="table-wrap" style="align-self:start"><table class="table table-stack">
       <thead><tr><th>Destination</th><th>Map location</th><th>Photo</th><th><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>{% for x in destinations %}
-        <tr><td data-label="Destination"><span class="strong">{{ x.name }}</span><div class="body-sm muted">{{ x.location }}{% if x.category %} · {{ x.category }}{% endif %}{% if x.is_sample %} · sample{% endif %}</div></td>
+        <tr><td data-label="Destination"><span class="strong">{{ x.name }}</span><div class="body-sm muted">{{ x.location }}{% if x.category %} · {{ x.category }}{% endif %}{% if x.is_sample and show_sample_labels %} · sample{% endif %}</div></td>
           <td data-label="Map">{{ 'Set' if x.latitude is not none else 'Missing' }}</td>
           <td data-label="Photo">{{ 'Own photo' if x.image_url else 'Representative' }}</td>
           <td><div class="row" style="justify-content:flex-end"><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.destinations', edit=x.id) }}">Edit</a>

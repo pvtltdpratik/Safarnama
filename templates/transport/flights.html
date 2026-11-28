@@ -11,7 +11,7 @@
       <button class="btn btn-dark" type="submit">{{ ui.icon('search', 'icon-sm') }} Search flights</button>
     </form>
   </header>
-  {% if provider == 'demo' %}<div class="alert alert-info" style="margin-bottom:16px">{{ ui.icon('info') }}<div><strong>Sample schedules</strong>Flight search is running on development sample data: flight numbers, times and prices are fictional. Set <code>FLIGHT_PROVIDER</code> to use a live schedule provider.</div></div>{% endif %}
+  {% if provider == 'demo' and show_sample_labels %}<div class="alert alert-info" style="margin-bottom:16px">{{ ui.icon('info') }}<div><strong>Sample schedules</strong>Flight search is running on development sample data: flight numbers, times and prices are fictional. Set <code>FLIGHT_PROVIDER</code> to use a live schedule provider.</div></div>{% endif %}
   <div class="alert alert-info" style="margin-bottom:24px">{{ ui.icon('train-front') }}<span>Train, bus and cab search are not available yet. No provider is connected for them.</span></div>
   {% if error %}<div class="alert alert-danger" role="alert" style="margin-bottom:16px">{{ ui.icon('triangle-alert') }}<span>{{ error }}</span></div>{% endif %}
   {% if results %}

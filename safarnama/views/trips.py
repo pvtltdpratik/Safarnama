@@ -413,7 +413,7 @@ def invite(trip_id):
     db.session.commit()
     sent = send_mail(email, f'{current_user.display_name} invited you to plan “{trip.title}”',
                      f'{current_user.display_name} invited you to join the trip “{trip.title}” '
-                     f'({trip.start_date:%d %b} – {trip.end_date:%d %b %Y}) on Safarnama as {role}.\n\n'
+                     f'({trip.start_date:%d %b} – {trip.end_date:%d %b %Y}) on {current_app.config["APP_NAME"]} as {role}.\n\n'
                      f'Open the invitation: {link}\n\nSign in or create an account with this e-mail address to accept.')
     flash('Invitation sent by e-mail.' if sent else 'Invitation created. E-mail is not configured, so copy the invitation link below and send it yourself.',
           'success' if sent else 'warning')
@@ -614,7 +614,7 @@ def settle(trip_id):
         notify(other, f'{current_user.display_name} recorded a repayment of {format_inr(amount)} on “{trip.title}”.',
                url_for('trips.expenses', trip_id=trip.id))
         db.session.commit()
-        flash('Repayment recorded. This is a record only: Safarnama did not move any money.', 'success')
+        flash(f"Repayment recorded. This is a record only: {current_app.config['APP_NAME']} did not move any money.", 'success')
     return redirect(url_for('trips.expenses', trip_id=trip.id))
 
 

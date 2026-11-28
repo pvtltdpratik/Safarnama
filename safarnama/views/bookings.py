@@ -106,9 +106,9 @@ def invoice(booking_id):
     from reportlab.pdfgen import canvas
     out = io.BytesIO()
     pdf = canvas.Canvas(out, pagesize=A4)
-    pdf.setTitle(f'Safarnama invoice {booking.id}')
+    pdf.setTitle(f"{current_app.config['APP_NAME']} invoice {booking.id}")
     pdf.setFont('Helvetica-Bold', 18)
-    pdf.drawString(60, 790, 'Safarnama')
+    pdf.drawString(60, 790, current_app.config['APP_NAME'])
     pdf.setFont('Helvetica', 11)
     rs = lambda p: format_inr(p, show_paise=True).replace('₹', 'Rs ')
     lines = [f'Invoice for booking #{booking.id}', f'Customer: {current_user.display_name} ({current_user.email})',
@@ -116,7 +116,7 @@ def invoice(booking_id):
              f'Guests: {booking.guests}', '', f'Subtotal: {rs(booking.base_paise)}', f'Taxes and fees: {rs(booking.tax_paise)}',
              f'Discount: {rs(booking.discount_paise or 0)}', f'Total paid: {rs(booking.total_paise)}', '',
              f'Payment reference: {booking.payment_id}', f'Paid on: {booking.paid_at:%d %b %Y %H:%M} UTC', f'Status: {booking.status}']
-    if booking.is_sample:
+    if booking.is_sample and current_app.config['SHOW_SAMPLE_LABELS']:
         lines.append('Development sample booking. Not a real reservation.')
     y = 750
     for line in lines:

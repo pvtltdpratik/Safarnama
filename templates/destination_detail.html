@@ -22,7 +22,7 @@
       </div>
     </div>
   </section>
-  {% if destination.is_sample %}<p class="body-sm muted" style="margin-top:8px">{{ ui.sample_badge() }} This destination guide was added as development sample content.</p>{% endif %}
+  {% if destination.is_sample and show_sample_labels %}<p class="body-sm muted" style="margin-top:8px">{{ ui.sample_badge() }} This destination guide was added as development sample content.</p>{% endif %}
 
   <div class="layout-aside section-tight">
     <div class="stack-lg">

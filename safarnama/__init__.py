@@ -114,7 +114,17 @@ def create_app(overrides=None):
         unread = 0
         if current_user.is_authenticated:
             unread = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+        name = app.config['APP_NAME']
+        accent = (app.config.get('APP_NAME_ACCENT') or '').strip()
+        if not accent and ' ' in name:
+            accent = name.rsplit(' ', 1)[1]
+        if not accent or accent == name or not name.endswith(accent):
+            accent = ''
         return {
+            'app_name': name,
+            'app_name_head': name[:len(name) - len(accent)] if accent else name,
+            'app_name_accent': accent,
+            'show_sample_labels': app.config['SHOW_SAMPLE_LABELS'],
             'csrf_token': csrf_token,
             'current_year': datetime.now().year,
             'unread_notifications': unread,
@@ -123,7 +133,7 @@ def create_app(overrides=None):
             'policy_text': POLICY_TEXT,
             'policy_short': POLICY_SHORT,
             'today': date.today(),
-            'is_sample_env': app.config['LOAD_SAMPLE_DATA'],
+            'is_sample_env': app.config['LOAD_SAMPLE_DATA'] and app.config['SHOW_SAMPLE_LABELS'],
         }
 
     app.jinja_env.filters['inr'] = format_inr

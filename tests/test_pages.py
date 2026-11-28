@@ -64,3 +64,16 @@ def test_unknown_page_is_designed_404(client):
     resp = client.get('/no-such-page')
     assert resp.status_code == 404
     assert 'Page not found' in resp.get_data(as_text=True)
+
+
+def test_app_name_and_sample_labels_are_configurable(app, client):
+    from safarnama.models import Stay
+    assert 'Safar<span>nama</span>' in client.get('/').get_data(as_text=True)
+    stay = Stay.query.first()
+    assert 'Sample data' in client.get(f'/stays/{stay.id}').get_data(as_text=True)
+    app.config.update(APP_NAME='Musafir Trails', APP_NAME_ACCENT=None, SHOW_SAMPLE_LABELS=False)
+    home = client.get('/').get_data(as_text=True)
+    assert 'Musafir <span>Trails</span>' in home and '<title>Musafir Trails</title>' in home and 'Safarnama' not in home
+    for path in ['/stays/', f'/stays/{stay.id}', '/places/', f'/destination/{stay.destination_id}', '/flights']:
+        html = client.get(path).get_data(as_text=True)
+        assert 'Sample data' not in html and 'sample listing' not in html.lower() and '(sample)' not in html, path

@@ -14,7 +14,7 @@
     <p class="muted body-sm">{{ start|nicedate }} to {{ end|nicedate }}. All figures come from the database; nothing is estimated.</p>
   </header>
   <div class="grid-4" style="margin-bottom:24px">
-    <div class="panel stat"><span class="value num">{{ m.revenue|inr }}</span><span class="label">Payments received</span><span class="body-sm muted">Total of bookings paid in this period, including tax{% if m.sample_paid %}; {{ m.sample_paid }} are sample bookings{% endif %}.</span></div>
+    <div class="panel stat"><span class="value num">{{ m.revenue|inr }}</span><span class="label">Payments received</span><span class="body-sm muted">Total of bookings paid in this period, including tax{% if m.sample_paid and show_sample_labels %}; {{ m.sample_paid }} are sample bookings{% endif %}.</span></div>
     <div class="panel stat"><span class="value num">{{ m.paid_bookings }}</span><span class="label">Paid bookings</span><span class="body-sm muted">Bookings whose payment was confirmed in this period.</span></div>
     <div class="panel stat"><span class="value num">{{ m.bookings_created }}</span><span class="label">Bookings created</span><span class="body-sm muted">Including those not yet paid.</span></div>
     <div class="panel stat"><span class="value num">{{ m.trips_created }}</span><span class="label">Trips created</span></div>

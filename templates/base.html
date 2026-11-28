@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Safarnama{% endblock %}{% if self.title() != 'Safarnama' %} · Safarnama{% endif %}</title>
+  <title>{% block title %}{{ app_name }}{% endblock %}{% if self.title() != app_name %} · {{ app_name }}{% endif %}</title>
   <meta name="description" content="{% block description %}Discover places in India, plan a day-by-day trip with the people you travel with, and keep bookings and documents in one place.{% endblock %}">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 {% set ep = request.endpoint or '' %}
 <header class="site-header" id="siteHeader">
   <div class="container bar">
-    <a class="wordmark" href="{{ url_for('main.index') }}">Safar<span>nama</span></a>
+    <a class="wordmark" href="{{ url_for('main.index') }}">{{ app_name_head }}{% if app_name_accent %}<span>{{ app_name_accent }}</span>{% endif %}</a>
     <nav aria-label="Main">
       <ul class="nav-links" id="navLinks">
         {% if current_user.is_authenticated %}
@@ -96,7 +96,7 @@
   <div class="container">
     <div class="footer-grid">
       <div class="stack">
-        <span class="wordmark">Safar<span>nama</span></span>
+        <span class="wordmark">{{ app_name_head }}{% if app_name_accent %}<span>{{ app_name_accent }}</span>{% endif %}</span>
         <p style="max-width:34ch">Discover places, plan each day with the people you travel with, and keep bookings and documents together.</p>
       </div>
       <div><h4>Plan</h4><ul>
@@ -109,14 +109,14 @@
         <li><a href="{{ url_for('main.packages') }}">Packages</a></li>
         <li><a href="{{ url_for('transport.flights') }}">Flights</a></li>
       </ul></div>
-      <div><h4>Safarnama</h4><ul>
+      <div><h4>{{ app_name }}</h4><ul>
         <li><a href="{{ url_for('main.destinations') }}">Destinations</a></li>
         <li><a href="{{ url_for('vendor.apply') }}">For tour operators</a></li>
         <li><a href="{{ url_for('main.policies') }}">Cancellation &amp; refunds</a></li>
       </ul></div>
     </div>
     <div class="footer-base">
-      <span>&copy; {{ current_year }} Safarnama</span>
+      <span>&copy; {{ current_year }} {{ app_name }}</span>
       {% if is_sample_env %}<span>Development build: listings marked “Sample data” are not real inventory.</span>{% endif %}
     </div>
   </div>

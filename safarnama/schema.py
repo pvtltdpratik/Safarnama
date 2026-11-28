@@ -82,12 +82,20 @@ def _m004_unrated_destinations():
     db.session.execute(text('UPDATE destinations SET rating = NULL'))
 
 
+def _m006_sample_names():
+    """Sample stays had '(sample)' in their names; the label is now shown (or not) by SHOW_SAMPLE_LABELS."""
+    db.session.execute(text("UPDATE stays SET name = REPLACE(name, ' (sample)', '') WHERE is_sample = 1"))
+    db.session.execute(text("UPDATE stays SET description = 'A ' || property_type || ' in ' || COALESCE(area, '') "
+                            "WHERE is_sample = 1 AND description LIKE 'Development sample listing%'"))
+
+
 MIGRATIONS = [
     ('001_roles', _m001_roles),
     ('002_booking_status', _m002_booking_status),
     ('003_bookings_service_nullable', _m003_bookings_service_nullable),
     ('004_unrated_destinations', _m004_unrated_destinations),
     ('005_finish_bookings_rebuild', _m005_finish_bookings_rebuild),
+    ('006_sample_names', _m006_sample_names),
 ]
 
 

@@ -60,7 +60,7 @@ DRAFT_SCHEMA = {
     'propertyOrdering': ['title', 'summary', 'assumptions', 'days'],
 }
 
-SYSTEM_PROMPT = """You plan realistic day-by-day travel itineraries in India for Safarnama, a trip-planning product.
+SYSTEM_PROMPT = """You plan realistic day-by-day travel itineraries in India for {app_name}, a trip-planning product.
 
 Write a draft the traveller will edit, not a final plan:
 - Keep each day achievable for the stated pace and group; group nearby places together and leave time for meals and travel between places.
@@ -176,7 +176,7 @@ def generate_draft(req, places):
         raise AIUnavailable('The AI planner is not set up on this server.')
     model = current_app.config['AI_MODEL']
     data = _call_gemini(model, {
-        'systemInstruction': {'parts': [{'text': SYSTEM_PROMPT}]},
+        'systemInstruction': {'parts': [{'text': SYSTEM_PROMPT.replace('{app_name}', current_app.config['APP_NAME'])}]},
         'contents': [{'role': 'user', 'parts': [{'text': _user_prompt(req, places)}]}],
         'generationConfig': {
             'responseMimeType': 'application/json',

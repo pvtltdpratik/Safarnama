@@ -13,7 +13,7 @@
       <label class="check"><input type="checkbox" name="remember" value="1"> Keep me signed in on this device</label>
       <button class="btn btn-primary btn-block" type="submit">Continue</button>
     </form>
-    <p class="body-sm muted">New to Safarnama? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    <p class="body-sm muted">New to {{ app_name }}? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
   </div>
 </div>
 {% endblock %}

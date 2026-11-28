@@ -7,7 +7,7 @@
   <header class="page-head">
     <nav class="body-sm muted"><a href="{{ url_for('bookings.index') }}">Bookings</a> / #{{ booking.id }}</nav>
     <div class="row-between"><h1 class="heading-xl">{{ booking.service_name }}</h1>{{ ui.badge(booking.status) }}</div>
-    {% if booking.is_sample %}<div class="alert alert-info">{{ ui.icon('info') }}<div><strong>Sample booking</strong>Made against development sample data. It is not a real reservation.</div></div>{% endif %}
+    {% if booking.is_sample and show_sample_labels %}<div class="alert alert-info">{{ ui.icon('info') }}<div><strong>Sample booking</strong>Made against development sample data. It is not a real reservation.</div></div>{% endif %}
   </header>
   <ol class="stepper" aria-label="Booking status">
     {% for s in steps %}{% set idx = steps.index(booking.status) if booking.status in steps else 0 %}

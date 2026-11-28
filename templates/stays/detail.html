@@ -9,7 +9,7 @@
     <img src="{{ ph[0] }}" alt="{{ ph[1] }}">{% if ph[2] == 'representative' %}<span class="photo-note">Representative photo, not of this property</span>{% endif %}
     <div class="inner on-dark"><span class="eyebrow">{{ types.get(stay.property_type) }} · {{ stay.area }}{% if stay.destination %}, {{ stay.destination.name }}{% endif %}</span><h1 class="display-lg">{{ stay.name }}</h1></div>
   </section>
-  {% if stay.is_sample %}<div class="alert alert-info" style="margin-top:16px">{{ ui.icon('info') }}<div><strong>Development sample listing</strong>This property is sample data. Bookings work end to end in test mode but are not real reservations.</div></div>{% endif %}
+  {% if stay.is_sample and show_sample_labels %}<div class="alert alert-info" style="margin-top:16px">{{ ui.icon('info') }}<div><strong>Development sample listing</strong>This property is sample data. Bookings work end to end in test mode but are not real reservations.</div></div>{% endif %}
   <div class="layout-aside section-tight">
     <div class="stack-lg">
       {% if stay.description %}<p class="body-lg">{{ stay.description }}</p>{% endif %}
